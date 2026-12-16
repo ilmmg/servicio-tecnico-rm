@@ -236,6 +236,70 @@ export function useOrders() {
     [ordenes, supabase]
   );
 
+  const transitionOrden = useCallback(
+    async (
+      id: string,
+      patch: Partial<OrdenTrabajo>,
+      nuevoEstado: EstadoOrden,
+      nota: string = ""
+    ): Promise<OrdenTrabajo | null> => {
+      const orden = ordenes.find((o) => o.id === id);
+      if (!orden) return null;
+
+      const dbData = mapOrdenToDB({ ...patch, estado: nuevoEstado });
+      const { error } = await supabase
+        .from("ordenes")
+        .update(dbData)
+        .eq("id", id);
+
+      if (error) {
+        console.error("Error actualizando y cambiando estado:", error);
+        toast.error("Error al actualizar la orden");
+        return null;
+      }
+
+      const { data: hInserted } = await supabase
+        .from("historial_ordenes")
+        .insert({
+          orden_id: id,
+          estado_anterior: orden.estado,
+          estado_nuevo: nuevoEstado,
+          nota,
+        })
+        .select()
+        .single();
+
+      const entry = hInserted
+        ? mapHistorialFromDB(hInserted)
+        : {
+            id: crypto.randomUUID(),
+            estadoAnterior: orden.estado,
+            estadoNuevo: nuevoEstado,
+            nota,
+            fecha: new Date().toISOString(),
+          };
+
+      const normalizedTel =
+        patch.clienteTelefono !== undefined
+          ? normalizeArgentinaPhone(patch.clienteTelefono)
+          : orden.clienteTelefonoNorm;
+
+      const updated: OrdenTrabajo = {
+        ...orden,
+        ...patch,
+        clienteTelefonoNorm: normalizedTel,
+        estado: nuevoEstado,
+        historial: [...orden.historial, entry],
+        updatedAt: new Date().toISOString(),
+      };
+
+      toast.success("Orden actualizada");
+      setOrdenes((prev) => prev.map((o) => (o.id === id ? updated : o)));
+      return updated;
+    },
+    [ordenes, supabase]
+  );
+
   const deleteOrden = useCallback(
     async (id: string) => {
       const target = ordenes.find((o) => o.id === id);
@@ -477,6 +541,7 @@ export function useOrders() {
     addOrden,
     updateOrden,
     changeEstado,
+    transitionOrden,
     deleteOrden,
     uploadOrderPhotos,
     removeOrderPhoto,

@@ -14,7 +14,7 @@ type LoginClientProps = {
 
 function sanitizeNextPath(nextPath: string | undefined) {
   if (!nextPath || !nextPath.startsWith("/")) {
-    return "/admin";
+    return "/admin/ordenes";
   }
 
   return nextPath;

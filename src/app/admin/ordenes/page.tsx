@@ -22,6 +22,9 @@ import {
   Loader2,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
+  Receipt,
+  CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOrders } from "@/lib/hooks/useOrders";
@@ -37,7 +40,7 @@ import {
   buildOrderWhatsAppMessage,
 } from "@/lib/utils";
 import { MAX_ORDER_PHOTOS } from "@/lib/imageCompression";
-import type { OrdenTrabajo, EstadoOrden, ModalidadServicio } from "@/lib/types";
+import type { OrdenTrabajo, EstadoOrden, ModalidadServicio, MetodoPago } from "@/lib/types";
 import Modal from "../components/Modal";
 import StatusBadge from "../components/StatusBadge";
 import OrderPhotosGallery from "../components/OrderPhotosGallery";
@@ -91,6 +94,20 @@ function getTrackingUrl(orden: OrdenTrabajo): string {
   return `${window.location.origin}/orden/${token}`;
 }
 
+function addDaysIsoDate(days: number): string {
+  if (days <= 0) return "";
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+const POR_REVISAR_ESTADOS = new Set<EstadoOrden>(["recibido", "en_diagnostico"]);
+const EN_CURSO_ESTADOS = new Set<EstadoOrden>(["presupuestado", "aprobado", "en_reparacion"]);
+const CERRADAS_ESTADOS = new Set<EstadoOrden>(["entregado", "rechazado"]);
+
 function OrdenesContent() {
   const searchParams = useSearchParams();
   const {
@@ -99,6 +116,7 @@ function OrdenesContent() {
     addOrden,
     updateOrden,
     changeEstado,
+    transitionOrden,
     deleteOrden,
     uploadOrderPhotos,
     removeOrderPhoto,
@@ -120,6 +138,19 @@ function OrdenesContent() {
   const [estadoNota, setEstadoNota] = useState("");
   const [noteModalData, setNoteModalData] = useState<{ orden: OrdenTrabajo; newState: EstadoOrden } | null>(null);
 
+  // Quick Quote ("Presupuestar") state
+  const [quoteModalOrder, setQuoteModalOrder] = useState<OrdenTrabajo | null>(null);
+  const [quoteDiagnostico, setQuoteDiagnostico] = useState("");
+  const [quoteMonto, setQuoteMonto] = useState("");
+  const [quoteSubmitting, setQuoteSubmitting] = useState(false);
+
+  // Quick Deliver ("Entregar y Cobrar") state
+  const [deliverModalOrder, setDeliverModalOrder] = useState<OrdenTrabajo | null>(null);
+  const [deliverMonto, setDeliverMonto] = useState("");
+  const [deliverMetodo, setDeliverMetodo] = useState<MetodoPago>("efectivo");
+  const [deliverWarrantyDays, setDeliverWarrantyDays] = useState<0 | 30 | 60 | 90>(30);
+  const [deliverSubmitting, setDeliverSubmitting] = useState(false);
+
   const createCameraInputRef = useRef<HTMLInputElement>(null);
   const createGalleryInputRef = useRef<HTMLInputElement>(null);
   const pendingPhotosRef = useRef<PendingPhoto[]>([]);
@@ -134,22 +165,67 @@ function OrdenesContent() {
     };
   }, []);
 
-  const countsByState = useMemo(() => {
-    const counts: Record<string, number> = {
-      all: ordenes.length,
-      activas: 0,
-    };
-    for (const key of Object.keys(ESTADO_ORDEN_LABELS)) {
-      counts[key] = 0;
-    }
+  const countsByGroup = useMemo(() => {
+    let activas = 0;
+    let porRevisar = 0;
+    let enCurso = 0;
+    let listo = 0;
+    let cerradas = 0;
     for (const o of ordenes) {
-      if (o.estado !== "entregado" && o.estado !== "rechazado") {
-        counts.activas += 1;
-      }
-      counts[o.estado] = (counts[o.estado] || 0) + 1;
+      if (!CERRADAS_ESTADOS.has(o.estado)) activas += 1;
+      if (POR_REVISAR_ESTADOS.has(o.estado)) porRevisar += 1;
+      else if (EN_CURSO_ESTADOS.has(o.estado)) enCurso += 1;
+      else if (o.estado === "listo") listo += 1;
+      else if (CERRADAS_ESTADOS.has(o.estado)) cerradas += 1;
     }
-    return counts;
+    return {
+      all: ordenes.length,
+      activas,
+      por_revisar: porRevisar,
+      en_curso: enCurso,
+      listo,
+      cerradas,
+    };
   }, [ordenes]);
+
+  const recentCustomers = useMemo(() => {
+    const map = new Map<string, { nombre: string; telefono: string; direccion: string }>();
+    for (const o of ordenes) {
+      const norm = o.clienteTelefonoNorm || normalizeArgentinaPhone(o.clienteTelefono);
+      const key = norm || o.clienteNombre.trim().toLowerCase();
+      if (!key) continue;
+      if (!map.has(key)) {
+        map.set(key, {
+          nombre: o.clienteNombre,
+          telefono: o.clienteTelefono,
+          direccion: o.clienteDireccion || "",
+        });
+      } else if (!map.get(key)!.direccion && o.clienteDireccion) {
+        map.get(key)!.direccion = o.clienteDireccion;
+      }
+    }
+    return Array.from(map.values());
+  }, [ordenes]);
+
+  const customerSuggestions = useMemo(() => {
+    if (editingId) return [];
+    const nameQuery = form.clienteNombre.trim().toLowerCase();
+    const phoneDigits = form.clienteTelefono.replace(/\D/g, "");
+    if (nameQuery.length < 2 && phoneDigits.length < 3) return [];
+
+    return recentCustomers
+      .filter((c) => {
+        const cName = c.nombre.trim().toLowerCase();
+        const cPhone = c.telefono.replace(/\D/g, "");
+        const exactAlready =
+          cName === nameQuery && c.telefono.trim() === form.clienteTelefono.trim();
+        if (exactAlready) return false;
+        const nameMatch = nameQuery.length >= 2 && cName.includes(nameQuery);
+        const phoneMatch = phoneDigits.length >= 3 && cPhone.includes(phoneDigits);
+        return nameMatch || phoneMatch;
+      })
+      .slice(0, 3);
+  }, [editingId, form.clienteNombre, form.clienteTelefono, recentCustomers]);
 
   if (!loaded) {
     return (
@@ -219,7 +295,11 @@ function OrdenesContent() {
 
     if (!matchesSearch) return false;
     if (filterEstado === "all") return true;
-    if (filterEstado === "activas") return o.estado !== "entregado" && o.estado !== "rechazado";
+    if (filterEstado === "activas") return !CERRADAS_ESTADOS.has(o.estado);
+    if (filterEstado === "por_revisar") return POR_REVISAR_ESTADOS.has(o.estado);
+    if (filterEstado === "en_curso") return EN_CURSO_ESTADOS.has(o.estado);
+    if (filterEstado === "listo") return o.estado === "listo";
+    if (filterEstado === "cerradas") return CERRADAS_ESTADOS.has(o.estado);
     return o.estado === filterEstado;
   });
 
@@ -277,7 +357,24 @@ function OrdenesContent() {
     }
   };
 
+  const openQuoteModal = (orden: OrdenTrabajo) => {
+    setQuoteModalOrder(orden);
+    setQuoteDiagnostico(orden.diagnostico || "");
+    setQuoteMonto(orden.presupuesto > 0 ? String(orden.presupuesto) : "");
+  };
+
+  const openDeliverModal = (orden: OrdenTrabajo) => {
+    setDeliverModalOrder(orden);
+    setDeliverMonto(orden.presupuesto > 0 ? String(orden.presupuesto) : "");
+    setDeliverMetodo("efectivo");
+    setDeliverWarrantyDays(30);
+  };
+
   const handleAdvanceEstado = (orden: OrdenTrabajo) => {
+    if (orden.estado === "en_diagnostico") {
+      openQuoteModal(orden);
+      return;
+    }
     const idx = ESTADO_FLOW.indexOf(orden.estado);
     if (idx >= 0 && idx < ESTADO_FLOW.length - 1) {
       setNoteModalData({ orden, newState: ESTADO_FLOW[idx + 1] });
@@ -291,24 +388,70 @@ function OrdenesContent() {
     }
   };
 
-  const handleCobrar = async (orden: OrdenTrabajo) => {
-    if (orden.presupuesto > 0) {
-      await addVenta({
-        items: [
-          {
-            productoId: orden.id,
-            nombre: `Reparacion: ${orden.equipo} ${orden.marca} ${orden.modelo}`,
-            cantidad: 1,
-            precioUnitario: orden.presupuesto,
-          },
-        ],
-        total: orden.presupuesto,
-        canal: "local",
-        metodoPago: "efectivo",
-        clienteNombre: orden.clienteNombre,
-      });
+  const handleSubmitQuote = async (sendWhatsApp: boolean) => {
+    if (!quoteModalOrder || quoteSubmitting) return;
+    setQuoteSubmitting(true);
+    try {
+      const monto = Math.max(0, Math.round(Number(quoteMonto) || 0));
+      const diag = quoteDiagnostico.trim();
+      const nota = monto > 0 ? `Presupuesto: ${formatCurrency(monto)}` : "Presupuestado";
+      const updated = await transitionOrden(
+        quoteModalOrder.id,
+        { diagnostico: diag, presupuesto: monto },
+        "presupuestado",
+        nota
+      );
+      setQuoteModalOrder(null);
+      if (updated && sendWhatsApp) {
+        handleSendWhatsApp(updated);
+      }
+    } finally {
+      setQuoteSubmitting(false);
     }
-    await changeEstado(orden.id, "entregado", "Entregado y cobrado.");
+  };
+
+  const handleSubmitDelivery = async (sendWhatsApp: boolean) => {
+    if (!deliverModalOrder || deliverSubmitting) return;
+    setDeliverSubmitting(true);
+    try {
+      const monto = Math.max(0, Math.round(Number(deliverMonto) || 0));
+      const garantiaHasta = addDaysIsoDate(deliverWarrantyDays);
+      if (monto > 0) {
+        await addVenta({
+          items: [
+            {
+              productoId: deliverModalOrder.id,
+              nombre: `Reparacion: ${deliverModalOrder.equipo} ${deliverModalOrder.marca} ${deliverModalOrder.modelo}`,
+              cantidad: 1,
+              precioUnitario: monto,
+            },
+          ],
+          total: monto,
+          canal: "local",
+          metodoPago: deliverMetodo,
+          clienteNombre: deliverModalOrder.clienteNombre,
+        });
+      }
+
+      const garantiaTexto = garantiaHasta ? ` Garantía hasta ${formatDate(garantiaHasta)}.` : "";
+      const nota =
+        monto > 0
+          ? `Entregado y cobrado (${formatCurrency(monto)} · ${deliverMetodo}).${garantiaTexto}`
+          : `Entregado.${garantiaTexto}`;
+
+      const updated = await transitionOrden(
+        deliverModalOrder.id,
+        { presupuesto: monto, garantiaHasta },
+        "entregado",
+        nota
+      );
+      setDeliverModalOrder(null);
+      if (updated && sendWhatsApp) {
+        handleSendWhatsApp(updated);
+      }
+    } finally {
+      setDeliverSubmitting(false);
+    }
   };
 
   const handleSendWhatsApp = (orden: OrdenTrabajo) => {
@@ -338,13 +481,12 @@ function OrdenesContent() {
   const lc = "block text-sm font-semibold text-rm-text-muted mb-1.5";
 
   const filterPills = [
-    { key: "all", label: "Todas", count: countsByState.all },
-    { key: "activas", label: "Activas", count: countsByState.activas },
-    ...Object.entries(ESTADO_ORDEN_LABELS).map(([k, v]) => ({
-      key: k,
-      label: v,
-      count: countsByState[k] || 0,
-    })),
+    { key: "all", label: "Todas", count: countsByGroup.all },
+    { key: "activas", label: "Activas", count: countsByGroup.activas },
+    { key: "por_revisar", label: "Por revisar", count: countsByGroup.por_revisar },
+    { key: "en_curso", label: "En curso", count: countsByGroup.en_curso },
+    { key: "listo", label: "Listas", count: countsByGroup.listo },
+    { key: "cerradas", label: "Cerradas", count: countsByGroup.cerradas },
   ];
 
   return (
@@ -353,7 +495,7 @@ function OrdenesContent() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Órdenes</h1>
           <p className="text-rm-text-muted mt-0.5 text-sm">
-            {countsByState.activas} activas · {countsByState.all} totales
+            {countsByGroup.activas} activas · {countsByGroup.all} totales
           </p>
         </div>
         <button
@@ -366,14 +508,24 @@ function OrdenesContent() {
 
       <div className="space-y-3">
         <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-rm-text-muted/50" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-rm-text-muted/50 pointer-events-none" />
           <input
             type="text"
             placeholder="Buscar cliente, teléfono, equipo o #..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className={`${ic} pl-11`}
+            className={`${ic} pl-11 ${search ? "pr-11" : ""}`}
           />
+          {search ? (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Limpiar búsqueda"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-rm-text-muted hover:text-white hover:bg-white/10 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          ) : null}
         </div>
 
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -496,7 +648,7 @@ function OrdenesContent() {
                 {o.estado === "listo" ? (
                   <button
                     type="button"
-                    onClick={() => handleCobrar(o)}
+                    onClick={() => openDeliverModal(o)}
                     className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-rm-blue bg-rm-blue/15 border border-rm-blue/25 active:scale-95 transition-all"
                   >
                     <ArrowRightCircle className="w-4 h-4 shrink-0" />
@@ -612,7 +764,16 @@ function OrdenesContent() {
               {showDetail.clienteDireccion ? (
                 <div className="col-span-2">
                   <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Dirección</p>
-                  <p className="text-white text-sm">{showDetail.clienteDireccion}</p>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(showDetail.clienteDireccion)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-rm-blue hover:underline"
+                  >
+                    <MapPin className="w-4 h-4 shrink-0" />
+                    <span>{showDetail.clienteDireccion}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                  </a>
                 </div>
               ) : null}
               {showDetail.accesorios ? (
@@ -647,6 +808,26 @@ function OrdenesContent() {
               onUploadFiles={uploadOrderPhotos}
               onRemovePhoto={removeOrderPhoto}
             />
+
+            {(showDetail.estado === "recibido" || showDetail.estado === "en_diagnostico") && (
+              <button
+                type="button"
+                onClick={() => openQuoteModal(showDetail)}
+                className="w-full btn-pill-blue flex items-center justify-center gap-2 px-4 min-h-[46px] text-sm active:scale-95"
+              >
+                <Receipt className="w-4 h-4" /> Presupuestar ahora
+              </button>
+            )}
+
+            {showDetail.estado === "listo" && (
+              <button
+                type="button"
+                onClick={() => openDeliverModal(showDetail)}
+                className="w-full btn-pill-blue flex items-center justify-center gap-2 px-4 min-h-[46px] text-sm active:scale-95"
+              >
+                <CheckCircle2 className="w-4 h-4" /> Entregar y cobrar
+              </button>
+            )}
 
             <div className="grid grid-cols-2 gap-2 pt-2">
               <button
@@ -797,6 +978,35 @@ function OrdenesContent() {
               ) : null}
             </div>
           </div>
+
+          {customerSuggestions.length > 0 && (
+            <div className="rounded-2xl border border-rm-blue/25 bg-rm-blue/5 p-2.5 space-y-1.5">
+              <p className="text-[11px] font-semibold text-rm-blue px-1">Clientes frecuentes</p>
+              <div className="space-y-1">
+                {customerSuggestions.map((c) => (
+                  <button
+                    key={`${c.nombre}-${c.telefono}`}
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        clienteNombre: c.nombre,
+                        clienteTelefono: c.telefono,
+                        clienteDireccion: c.direccion || prev.clienteDireccion,
+                      }))
+                    }
+                    className="w-full text-left px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs transition-colors flex flex-wrap items-center justify-between gap-2 active:scale-[0.99]"
+                  >
+                    <span className="font-semibold text-white">{c.nombre}</span>
+                    <span className="text-rm-text-muted">
+                      {c.telefono}
+                      {c.direccion ? ` · ${c.direccion}` : ""}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {form.modalidad === "domicilio" && (
             <div>
@@ -1185,6 +1395,182 @@ function OrdenesContent() {
             </button>
           </div>
         </div>
+      </Modal>
+
+      {/* Quick Quote ("Presupuestar") Modal */}
+      <Modal
+        isOpen={!!quoteModalOrder}
+        onClose={() => !quoteSubmitting && setQuoteModalOrder(null)}
+        title={`Presupuestar ${quoteModalOrder?.numeroOrden ? `#${quoteModalOrder.numeroOrden}` : ""}`}
+        maxWidth="max-w-md"
+      >
+        {quoteModalOrder && (
+          <div className="space-y-4">
+            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-xs">
+              <p className="font-bold text-white text-sm">{quoteModalOrder.clienteNombre}</p>
+              <p className="text-rm-text-muted mt-0.5">
+                {quoteModalOrder.equipo} {quoteModalOrder.marca} {quoteModalOrder.modelo}
+              </p>
+            </div>
+
+            <div>
+              <label className={lc}>Diagnóstico técnico</label>
+              <textarea
+                rows={3}
+                value={quoteDiagnostico}
+                onChange={(e) => setQuoteDiagnostico(e.target.value)}
+                className={`${ic} resize-none`}
+                placeholder="Ej: Cambio de capacitor y recarga de gas..."
+              />
+            </div>
+
+            <div>
+              <label className={lc}>Presupuesto ($ ARS)</label>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                value={quoteMonto}
+                onChange={(e) => setQuoteMonto(e.target.value)}
+                className={ic}
+                placeholder="Ej: 45000"
+              />
+            </div>
+
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                disabled={quoteSubmitting}
+                onClick={() => void handleSubmitQuote(true)}
+                className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-full text-sm font-bold text-white bg-green-600 hover:bg-green-700 disabled:opacity-70 active:scale-95 transition-all"
+              >
+                {quoteSubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <MessageCircle className="w-4 h-4" />
+                )}
+                Guardar y enviar WhatsApp
+              </button>
+              <button
+                type="button"
+                disabled={quoteSubmitting}
+                onClick={() => void handleSubmitQuote(false)}
+                className="w-full btn-glass min-h-[46px] text-sm disabled:opacity-70 active:scale-95"
+              >
+                Solo guardar presupuesto
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Quick Deliver & Collect ("Entregar y Cobrar") Modal */}
+      <Modal
+        isOpen={!!deliverModalOrder}
+        onClose={() => !deliverSubmitting && setDeliverModalOrder(null)}
+        title={`Entregar ${deliverModalOrder?.numeroOrden ? `#${deliverModalOrder.numeroOrden}` : ""}`}
+        maxWidth="max-w-md"
+      >
+        {deliverModalOrder && (
+          <div className="space-y-4">
+            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-xs">
+              <p className="font-bold text-white text-sm">{deliverModalOrder.clienteNombre}</p>
+              <p className="text-rm-text-muted mt-0.5">
+                {deliverModalOrder.equipo} {deliverModalOrder.marca} {deliverModalOrder.modelo}
+              </p>
+            </div>
+
+            <div>
+              <label className={lc}>Monto cobrado ($ ARS)</label>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                value={deliverMonto}
+                onChange={(e) => setDeliverMonto(e.target.value)}
+                className={ic}
+                placeholder="0"
+              />
+            </div>
+
+            <div>
+              <label className={lc}>Medio de pago</label>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { key: "efectivo", label: "Efectivo" },
+                    { key: "transferencia", label: "Transferencia" },
+                    { key: "mercadopago", label: "Mercado Pago" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setDeliverMetodo(item.key)}
+                    className={`min-h-[44px] px-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
+                      deliverMetodo === item.key
+                        ? "bg-rm-blue text-white border-rm-blue"
+                        : "bg-white/[0.03] text-rm-text-muted border-white/10"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className={lc}>Garantía</label>
+              <div className="grid grid-cols-4 gap-1.5">
+                {(
+                  [
+                    { days: 0, label: "Sin" },
+                    { days: 30, label: "30 días" },
+                    { days: 60, label: "60 días" },
+                    { days: 90, label: "90 días" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.days}
+                    type="button"
+                    onClick={() => setDeliverWarrantyDays(opt.days)}
+                    className={`min-h-[42px] px-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
+                      deliverWarrantyDays === opt.days
+                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                        : "bg-white/[0.03] text-rm-text-muted border-white/10"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                disabled={deliverSubmitting}
+                onClick={() => void handleSubmitDelivery(true)}
+                className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-full text-sm font-bold text-white bg-green-600 hover:bg-green-700 disabled:opacity-70 active:scale-95 transition-all"
+              >
+                {deliverSubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <MessageCircle className="w-4 h-4" />
+                )}
+                Entregar y mandar comprobante
+              </button>
+              <button
+                type="button"
+                disabled={deliverSubmitting}
+                onClick={() => void handleSubmitDelivery(false)}
+                className="w-full btn-glass min-h-[46px] text-sm disabled:opacity-70 active:scale-95"
+              >
+                Confirmar entrega sin WhatsApp
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

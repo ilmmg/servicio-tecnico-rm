@@ -43,7 +43,7 @@ export async function middleware(request: NextRequest) {
   const isAdminRoute = pathname.startsWith("/admin");
 
   if (isLoginRoute && user && isAdmin) {
-    const redirectResponse = NextResponse.redirect(new URL("/admin", request.url));
+    const redirectResponse = NextResponse.redirect(new URL("/admin/ordenes", request.url));
     cloneCookies(response, redirectResponse);
     return redirectResponse;
   }

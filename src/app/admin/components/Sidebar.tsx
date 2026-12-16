@@ -4,7 +4,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Package, ClipboardList, Home, Link as LinkIcon, ShoppingCart, X } from "lucide-react";
+import { LayoutDashboard, Package, ClipboardList, Home, ShoppingCart, X } from "lucide-react";
 import ThemeToggleButton from "@/components/ThemeToggleButton";
 import LogoutButton from "./LogoutButton";
 
@@ -13,7 +13,6 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Inicio", icon: LayoutDashboard },
   { href: "/admin/inventario", label: "Inventario", icon: Package },
   { href: "/admin/ventas", label: "Punto de Venta", icon: ShoppingCart },
-  { href: "/admin/integraciones", label: "Integraciones", icon: LinkIcon },
 ];
 
 interface SidebarProps {
