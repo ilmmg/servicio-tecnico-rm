@@ -5,8 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Sidebar from "./components/Sidebar";
 import { Toaster } from "sonner";
-import { Menu, Snowflake, Plus, ClipboardList, LayoutDashboard, Package, ShoppingCart } from "lucide-react";
-import ThemeToggleButton from "@/components/ThemeToggleButton";
+import { Menu, Snowflake, ClipboardList, LayoutDashboard, Package, ShoppingCart } from "lucide-react";
 import { useTheme } from "@/lib/ThemeProvider";
 
 const MOBILE_TABS = [
@@ -40,14 +39,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <span className="font-extrabold italic tracking-tight text-sm text-white">RM ADMIN</span>
         </Link>
         <div className="flex items-center gap-1">
-          <Link
-            href="/admin/ordenes?nueva=1"
-            aria-label="Nueva orden"
-            className="p-2.5 text-rm-blue hover:bg-rm-blue/15 rounded-lg active:scale-90 transition-all"
-          >
-            <Plus className="w-5 h-5" />
-          </Link>
-          <ThemeToggleButton className="p-2.5 text-rm-text-muted hover:text-rm-blue rounded-lg active:scale-90 transition-all" />
           <button
             type="button"
             aria-label="Abrir menú"

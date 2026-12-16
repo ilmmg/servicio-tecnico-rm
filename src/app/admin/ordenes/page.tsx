@@ -165,6 +165,13 @@ function OrdenesContent() {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (searchParams.has("nueva") || searchParams.has("orden")) {
+      window.history.replaceState(null, "", "/admin/ordenes");
+    }
+  }, [searchParams]);
+
   const countsByGroup = useMemo(() => {
     let activas = 0;
     let porRevisar = 0;
@@ -500,7 +507,7 @@ function OrdenesContent() {
         </div>
         <button
           onClick={openNew}
-          className="hidden sm:flex btn-pill-blue items-center gap-2 px-5 py-3 text-sm justify-center active:scale-95 transition-transform"
+          className="hidden lg:flex btn-pill-blue items-center gap-2 px-5 py-3 text-sm justify-center active:scale-95 transition-transform"
         >
           <Plus className="w-4 h-4" /> Nueva Orden
         </button>
