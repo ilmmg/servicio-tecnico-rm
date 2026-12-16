@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Plus,
   Search,
@@ -15,6 +15,10 @@ import {
   MapPin,
   Wrench,
   ShieldCheck,
+  Camera,
+  ImagePlus,
+  X,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOrders } from "@/lib/hooks/useOrders";
@@ -29,9 +33,17 @@ import {
   buildWhatsAppUrl,
   buildOrderWhatsAppMessage,
 } from "@/lib/utils";
+import { MAX_ORDER_PHOTOS } from "@/lib/imageCompression";
 import type { OrdenTrabajo, EstadoOrden, ModalidadServicio } from "@/lib/types";
 import Modal from "../components/Modal";
 import StatusBadge from "../components/StatusBadge";
+import OrderPhotosGallery from "../components/OrderPhotosGallery";
+
+type PendingPhoto = {
+  id: string;
+  file: File;
+  previewUrl: string;
+};
 
 const EMPTY_FORM = {
   modalidad: "taller" as ModalidadServicio,
@@ -68,7 +80,18 @@ function getTrackingUrl(orden: OrdenTrabajo): string {
 }
 
 export default function OrdenesPage() {
-  const { ordenes, loaded, addOrden, updateOrden, changeEstado, deleteOrden, logManualNotification } = useOrders();
+  const {
+    ordenes,
+    loaded,
+    addOrden,
+    updateOrden,
+    changeEstado,
+    deleteOrden,
+    uploadOrderPhotos,
+    removeOrderPhoto,
+    getSignedPhotoUrls,
+    logManualNotification,
+  } = useOrders();
   const { addVenta } = useSales();
   const [search, setSearch] = useState("");
   const [filterEstado, setFilterEstado] = useState<string>("all");
@@ -76,9 +99,25 @@ export default function OrdenesPage() {
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [pendingPhotos, setPendingPhotos] = useState<PendingPhoto[]>([]);
+  const [saving, setSaving] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [estadoNota, setEstadoNota] = useState("");
   const [noteModalData, setNoteModalData] = useState<{ orden: OrdenTrabajo; newState: EstadoOrden } | null>(null);
+
+  const createCameraInputRef = useRef<HTMLInputElement>(null);
+  const createGalleryInputRef = useRef<HTMLInputElement>(null);
+  const pendingPhotosRef = useRef<PendingPhoto[]>([]);
+
+  useEffect(() => {
+    pendingPhotosRef.current = pendingPhotos;
+  }, [pendingPhotos]);
+
+  useEffect(() => {
+    return () => {
+      pendingPhotosRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    };
+  }, []);
 
   if (!loaded) {
     return (
@@ -89,6 +128,52 @@ export default function OrdenesPage() {
   }
 
   const showDetail = detailId ? ordenes.find((o) => o.id === detailId) || null : null;
+  const editingOrder = editingId ? ordenes.find((o) => o.id === editingId) || null : null;
+
+  const clearPendingPhotos = () => {
+    pendingPhotos.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    setPendingPhotos([]);
+  };
+
+  const closeFormModal = () => {
+    if (saving) return;
+    clearPendingPhotos();
+    setShowModal(false);
+    setEditingId(null);
+  };
+
+  const handleStagePendingPhotos = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
+    const remaining = MAX_ORDER_PHOTOS - pendingPhotos.length;
+    if (remaining <= 0) {
+      toast.warning(`Máximo ${MAX_ORDER_PHOTOS} fotos por orden`);
+      return;
+    }
+
+    const accepted = files.slice(0, remaining);
+    if (files.length > remaining) {
+      toast.warning(`Solo se agregaron ${remaining} foto(s) para no superar el límite de ${MAX_ORDER_PHOTOS}`);
+    }
+
+    const staged: PendingPhoto[] = accepted.map((file) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      file,
+      previewUrl: URL.createObjectURL(file),
+    }));
+    setPendingPhotos((prev) => [...prev, ...staged]);
+
+    if (createCameraInputRef.current) createCameraInputRef.current.value = "";
+    if (createGalleryInputRef.current) createGalleryInputRef.current.value = "";
+  };
+
+  const handleRemovePendingPhoto = (photoId: string) => {
+    setPendingPhotos((prev) => {
+      const target = prev.find((p) => p.id === photoId);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((p) => p.id !== photoId);
+    });
+  };
 
   const filtered = ordenes.filter((o) => {
     const s = search.toLowerCase();
@@ -103,12 +188,14 @@ export default function OrdenesPage() {
   });
 
   const openNew = () => {
+    clearPendingPhotos();
     setForm({ ...EMPTY_FORM, fechaIngreso: new Date().toISOString().split("T")[0] });
     setEditingId(null);
     setShowModal(true);
   };
 
   const openEdit = (o: OrdenTrabajo) => {
+    clearPendingPhotos();
     setForm({
       modalidad: o.modalidad || "taller",
       clienteNombre: o.clienteNombre,
@@ -132,13 +219,24 @@ export default function OrdenesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingId) {
-      await updateOrden(editingId, form);
-    } else {
-      await addOrden(form);
+    if (saving) return;
+    setSaving(true);
+    try {
+      if (editingId) {
+        await updateOrden(editingId, form);
+      } else {
+        const filesToUpload = pendingPhotos.map((p) => p.file);
+        const created = await addOrden(form);
+        if (created && filesToUpload.length > 0) {
+          await uploadOrderPhotos(created.id, filesToUpload);
+        }
+      }
+      clearPendingPhotos();
+      setShowModal(false);
+      setEditingId(null);
+    } finally {
+      setSaving(false);
     }
-    setShowModal(false);
-    setEditingId(null);
   };
 
   const handleAdvanceEstado = (orden: OrdenTrabajo) => {
@@ -268,6 +366,11 @@ export default function OrdenesPage() {
                       {o.modalidad === "domicilio" ? <MapPin className="w-3 h-3 text-amber-400" /> : <Wrench className="w-3 h-3 text-rm-blue" />}
                       {o.modalidad === "domicilio" ? "Domicilio" : "Taller"}
                     </span>
+                    {o.fotosUrls.length > 0 && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rm-blue/10 border border-rm-blue/20 text-rm-blue">
+                        <Camera className="w-3 h-3" /> {o.fotosUrls.length}
+                      </span>
+                    )}
                   </div>
                   <p className="font-bold text-white text-base sm:text-lg truncate">{o.clienteNombre}</p>
                   <p className="text-xs sm:text-sm text-rm-text-muted truncate">{o.clienteTelefono}</p>
@@ -440,6 +543,14 @@ export default function OrdenesPage() {
               <p className="text-white text-sm">{showDetail.diagnostico || "-"}</p>
             </div>
 
+            <OrderPhotosGallery
+              ordenId={showDetail.id}
+              photoPaths={showDetail.fotosUrls}
+              getSignedPhotoUrls={getSignedPhotoUrls}
+              onUploadFiles={uploadOrderPhotos}
+              onRemovePhoto={removeOrderPhoto}
+            />
+
             <div className="flex flex-wrap gap-2 pt-2">
               <button
                 onClick={() => handleSendWhatsApp(showDetail)}
@@ -485,7 +596,7 @@ export default function OrdenesPage() {
       </Modal>
 
       {/* Create/Edit */}
-      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title={editingId ? "Editar Orden" : "Nueva Orden"}>
+      <Modal isOpen={showModal} onClose={closeFormModal} title={editingId ? "Editar Orden" : "Nueva Orden"}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -671,16 +782,114 @@ export default function OrdenesPage() {
             </div>
           </div>
 
+          {editingOrder ? (
+            <div className="pt-2 border-t border-white/5">
+              <OrderPhotosGallery
+                ordenId={editingOrder.id}
+                photoPaths={editingOrder.fotosUrls}
+                getSignedPhotoUrls={getSignedPhotoUrls}
+                onUploadFiles={uploadOrderPhotos}
+                onRemovePhoto={removeOrderPhoto}
+                compact
+              />
+            </div>
+          ) : (
+            <div className="pt-2 border-t border-white/5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className={`${lc} mb-0`}>
+                  Fotos de ingreso ({pendingPhotos.length}/{MAX_ORDER_PHOTOS})
+                </label>
+                {pendingPhotos.length < MAX_ORDER_PHOTOS && (
+                  <div className="flex items-center gap-2">
+                    <input
+                      ref={createCameraInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={(e) => handleStagePendingPhotos(e.target.files)}
+                      className="hidden"
+                    />
+                    <input
+                      ref={createGalleryInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => handleStagePendingPhotos(e.target.files)}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => createCameraInputRef.current?.click()}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-rm-blue hover:bg-rm-blue-dark disabled:opacity-60 transition-all active:scale-95"
+                    >
+                      <Camera className="w-3.5 h-3.5" /> Sacar foto
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => createGalleryInputRef.current?.click()}
+                      className="btn-glass flex items-center gap-1.5 px-3 py-2 text-xs disabled:opacity-60 active:scale-95"
+                    >
+                      <ImagePlus className="w-3.5 h-3.5" /> Galería
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {pendingPhotos.length > 0 && (
+                <div className="grid grid-cols-3 gap-2.5">
+                  {pendingPhotos.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      className="relative aspect-square rounded-xl overflow-hidden bg-white/5 border border-white/10"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.previewUrl}
+                        alt={`Vista previa ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => handleRemovePendingPhoto(item.id)}
+                        className="absolute top-1.5 right-1.5 p-1 rounded-lg bg-black/70 hover:bg-red-600 text-white transition-colors"
+                        title="Quitar foto"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="flex gap-3 pt-2">
             <button
               type="button"
-              onClick={() => setShowModal(false)}
-              className="flex-1 btn-glass px-5 py-3 text-sm active:scale-95"
+              disabled={saving}
+              onClick={closeFormModal}
+              className="flex-1 btn-glass px-5 py-3 text-sm disabled:opacity-60 active:scale-95"
             >
               Cancelar
             </button>
-            <button type="submit" className="flex-1 btn-pill-blue px-5 py-3 text-sm active:scale-95">
-              {editingId ? "Guardar" : "Crear Orden"}
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 btn-pill-blue flex items-center justify-center gap-2 px-5 py-3 text-sm disabled:opacity-70 active:scale-95"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {pendingPhotos.length > 0 && !editingId ? "Subiendo fotos..." : "Guardando..."}
+                </>
+              ) : editingId ? (
+                "Guardar"
+              ) : (
+                "Crear Orden"
+              )}
             </button>
           </div>
         </form>

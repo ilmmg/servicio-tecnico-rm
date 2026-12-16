@@ -4,6 +4,12 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { OrdenTrabajo, HistorialEntry, EstadoOrden, ModalidadServicio, DashboardStats } from "@/lib/types";
 import { normalizeArgentinaPhone } from "@/lib/utils";
+import {
+  compressOrderImage,
+  formatFileSize,
+  MAX_ORDER_PHOTOS,
+  ORDER_PHOTOS_BUCKET,
+} from "@/lib/imageCompression";
 import { toast } from "sonner";
 
 
@@ -230,16 +236,214 @@ export function useOrders() {
     [ordenes, supabase]
   );
 
-  const deleteOrden = useCallback(async (id: string) => {
-    const { error } = await supabase.from("ordenes").delete().eq("id", id);
-    if (error) {
-      console.error("Error eliminando orden:", error);
-      toast.error("Error al eliminar la orden");
-      return;
-    }
-    toast.success("Orden eliminada");
-    setOrdenes((prev) => prev.filter((o) => o.id !== id));
-  }, [supabase]);
+  const deleteOrden = useCallback(
+    async (id: string) => {
+      const target = ordenes.find((o) => o.id === id);
+      const { error } = await supabase.from("ordenes").delete().eq("id", id);
+      if (error) {
+        console.error("Error eliminando orden:", error);
+        toast.error("Error al eliminar la orden");
+        return;
+      }
+
+      const storagePaths = (target?.fotosUrls || []).filter((p) => p && !p.startsWith("http"));
+      if (storagePaths.length > 0) {
+        await supabase.storage.from(ORDER_PHOTOS_BUCKET).remove(storagePaths);
+      }
+
+      toast.success("Orden eliminada");
+      setOrdenes((prev) => prev.filter((o) => o.id !== id));
+    },
+    [ordenes, supabase]
+  );
+
+  const uploadOrderPhotos = useCallback(
+    async (ordenId: string, files: File[]): Promise<string[]> => {
+      if (!files.length) return [];
+
+      const { data: currentRow, error: fetchError } = await supabase
+        .from("ordenes")
+        .select("fotos_urls")
+        .eq("id", ordenId)
+        .single();
+
+      if (fetchError) {
+        console.error("Error obteniendo fotos actuales:", fetchError);
+        toast.error("No se pudieron verificar las fotos de la orden");
+        return [];
+      }
+
+      const existing: string[] = Array.isArray(currentRow?.fotos_urls)
+        ? (currentRow.fotos_urls as string[])
+        : [];
+      const remaining = MAX_ORDER_PHOTOS - existing.length;
+
+      if (remaining <= 0) {
+        toast.warning(`Máximo ${MAX_ORDER_PHOTOS} fotos por orden`);
+        return existing;
+      }
+
+      let filesToProcess = files;
+      if (files.length > remaining) {
+        filesToProcess = files.slice(0, remaining);
+        toast.warning(`Solo se subirán ${remaining} foto(s) para no superar el límite de ${MAX_ORDER_PHOTOS}`);
+      }
+
+      const uploadedPaths: string[] = [];
+      let totalCompressedBytes = 0;
+      let failedCount = 0;
+
+      for (const file of filesToProcess) {
+        try {
+          const compressed = await compressOrderImage(file);
+          const uniqueId =
+            typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+              ? crypto.randomUUID().slice(0, 8)
+              : Math.random().toString(36).slice(2, 10);
+          const objectPath = `${ordenId}/${Date.now()}-${uniqueId}.${compressed.ext}`;
+
+          const { error: uploadError } = await supabase.storage
+            .from(ORDER_PHOTOS_BUCKET)
+            .upload(objectPath, compressed.blob, {
+              contentType: compressed.contentType,
+              cacheControl: "31536000",
+              upsert: false,
+            });
+
+          if (uploadError) {
+            console.error("Error subiendo foto:", uploadError);
+            failedCount += 1;
+            continue;
+          }
+
+          uploadedPaths.push(objectPath);
+          totalCompressedBytes += compressed.compressedSize;
+        } catch (err) {
+          console.error("Error comprimiendo/subiendo foto:", err);
+          failedCount += 1;
+        }
+      }
+
+      if (uploadedPaths.length === 0) {
+        toast.error("No se pudo subir ninguna foto");
+        return existing;
+      }
+
+      const nextPaths = [...existing, ...uploadedPaths];
+      const { error: updateError } = await supabase
+        .from("ordenes")
+        .update({ fotos_urls: nextPaths })
+        .eq("id", ordenId);
+
+      if (updateError) {
+        console.error("Error guardando rutas de fotos:", updateError);
+        await supabase.storage.from(ORDER_PHOTOS_BUCKET).remove(uploadedPaths);
+        toast.error("Se subieron pero no se pudieron asociar a la orden");
+        return existing;
+      }
+
+      setOrdenes((prev) =>
+        prev.map((o) =>
+          o.id === ordenId
+            ? { ...o, fotosUrls: nextPaths, updatedAt: new Date().toISOString() }
+            : o
+        )
+      );
+
+      const label = uploadedPaths.length === 1 ? "1 foto subida" : `${uploadedPaths.length} fotos subidas`;
+      toast.success(`${label} (${formatFileSize(totalCompressedBytes)})`);
+      if (failedCount > 0) {
+        toast.error(`${failedCount} foto(s) no se pudieron procesar`);
+      }
+
+      return nextPaths;
+    },
+    [supabase]
+  );
+
+  const removeOrderPhoto = useCallback(
+    async (ordenId: string, photoPath: string): Promise<void> => {
+      const { data: currentRow, error: fetchError } = await supabase
+        .from("ordenes")
+        .select("fotos_urls")
+        .eq("id", ordenId)
+        .single();
+
+      if (fetchError) {
+        console.error("Error obteniendo fotos actuales:", fetchError);
+        toast.error("Error al eliminar la foto");
+        return;
+      }
+
+      const existing: string[] = Array.isArray(currentRow?.fotos_urls)
+        ? (currentRow.fotos_urls as string[])
+        : [];
+      const nextPaths = existing.filter((p) => p !== photoPath);
+
+      const { error: updateError } = await supabase
+        .from("ordenes")
+        .update({ fotos_urls: nextPaths })
+        .eq("id", ordenId);
+
+      if (updateError) {
+        console.error("Error actualizando fotos de la orden:", updateError);
+        toast.error("Error al eliminar la foto");
+        return;
+      }
+
+      if (photoPath && !photoPath.startsWith("http")) {
+        await supabase.storage.from(ORDER_PHOTOS_BUCKET).remove([photoPath]);
+      }
+
+      setOrdenes((prev) =>
+        prev.map((o) =>
+          o.id === ordenId
+            ? { ...o, fotosUrls: nextPaths, updatedAt: new Date().toISOString() }
+            : o
+        )
+      );
+      toast.success("Foto eliminada");
+    },
+    [supabase]
+  );
+
+  const getSignedPhotoUrls = useCallback(
+    async (paths: string[]): Promise<Record<string, string>> => {
+      if (!paths.length) return {};
+
+      const result: Record<string, string> = {};
+      const storagePaths: string[] = [];
+
+      for (const path of paths) {
+        if (!path) continue;
+        if (path.startsWith("http://") || path.startsWith("https://")) {
+          result[path] = path;
+        } else {
+          storagePaths.push(path);
+        }
+      }
+
+      if (storagePaths.length > 0) {
+        const { data, error } = await supabase.storage
+          .from(ORDER_PHOTOS_BUCKET)
+          .createSignedUrls(storagePaths, 3600);
+
+        if (error) {
+          console.error("Error generando URLs firmadas:", error);
+        } else if (Array.isArray(data)) {
+          data.forEach((item: { path: string | null; signedUrl: string }, index: number) => {
+            const key = item.path || storagePaths[index];
+            if (key && item.signedUrl) {
+              result[key] = item.signedUrl;
+            }
+          });
+        }
+      }
+
+      return result;
+    },
+    [supabase]
+  );
 
   const logManualNotification = useCallback(
     async (ordenId: string, estado: EstadoOrden) => {
@@ -267,5 +471,17 @@ export function useOrders() {
     return { ordenesActivas: activas, ordenesCompletadasHoy: completadasHoy };
   }, [ordenes]);
 
-  return { ordenes, loaded, addOrden, updateOrden, changeEstado, deleteOrden, logManualNotification, getStats };
+  return {
+    ordenes,
+    loaded,
+    addOrden,
+    updateOrden,
+    changeEstado,
+    deleteOrden,
+    uploadOrderPhotos,
+    removeOrderPhoto,
+    getSignedPhotoUrls,
+    logManualNotification,
+    getStats,
+  };
 }
