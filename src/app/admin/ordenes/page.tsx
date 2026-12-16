@@ -508,8 +508,12 @@ function OrdenesContent() {
 
       <div className="space-y-3">
         <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-rm-text-muted/50 pointer-events-none" />
+          <label htmlFor="ordenes-search" className="sr-only">
+            Buscar órdenes por cliente, teléfono, equipo o número
+          </label>
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-rm-text-muted pointer-events-none" />
           <input
+            id="ordenes-search"
             type="text"
             placeholder="Buscar cliente, teléfono, equipo o #..."
             value={search}
@@ -528,13 +532,14 @@ function OrdenesContent() {
           ) : null}
         </div>
 
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Filtrar por estado">
           {filterPills.map((pill) => {
             const active = filterEstado === pill.key;
             return (
               <button
                 key={pill.key}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setFilterEstado(pill.key)}
                 className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all active:scale-95 ${
                   active
@@ -551,9 +556,9 @@ function OrdenesContent() {
 
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-rm-text-muted">
-          <ClipboardList className="w-14 h-14 mb-4 opacity-15" />
-          <p className="text-lg font-medium">No hay órdenes</p>
-          <p className="text-sm opacity-50 mb-5">Tocá + para cargar un equipo en segundos</p>
+          <ClipboardList className="w-14 h-14 mb-4 opacity-30" />
+          <p className="text-lg font-medium text-white">No hay órdenes</p>
+          <p className="text-sm text-rm-text-muted mb-5">Tocá + para cargar un equipo en segundos</p>
           <button
             onClick={openNew}
             className="btn-pill-blue flex items-center gap-2 px-6 py-3 text-sm active:scale-95"
@@ -571,6 +576,7 @@ function OrdenesContent() {
               <div
                 role="button"
                 tabIndex={0}
+                aria-label={`Ver detalle de orden ${o.numeroOrden ? `#${o.numeroOrden} ` : ""}de ${o.clienteNombre}`}
                 onClick={() => setDetailId(o.id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -578,26 +584,26 @@ function OrdenesContent() {
                     setDetailId(o.id);
                   }
                 }}
-                className="cursor-pointer rounded-xl focus:outline-none focus:ring-2 focus:ring-rm-blue/40"
+                className="cursor-pointer rounded-xl"
               >
                 <div className="flex items-start justify-between mb-2.5 gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       {o.numeroOrden ? (
-                        <span className="text-[11px] font-mono font-bold text-rm-blue bg-rm-blue/10 border border-rm-blue/20 px-2 py-0.5 rounded-md">
+                        <span className="text-xs font-mono font-bold text-blue-800 bg-blue-100 border border-blue-300 dark:text-rm-blue dark:bg-rm-blue/10 dark:border-rm-blue/20 px-2 py-0.5 rounded-md">
                           #{o.numeroOrden}
                         </span>
                       ) : null}
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-rm-text-muted">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-rm-text-muted">
                         {o.modalidad === "domicilio" ? (
-                          <MapPin className="w-3 h-3 text-amber-400" />
+                          <MapPin className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                         ) : (
                           <Wrench className="w-3 h-3 text-rm-blue" />
                         )}
                         {o.modalidad === "domicilio" ? "Domicilio" : "Taller"}
                       </span>
                       {o.fotosUrls.length > 0 && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rm-blue/10 border border-rm-blue/20 text-rm-blue">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 border border-blue-300 dark:bg-rm-blue/10 dark:border-rm-blue/20 dark:text-rm-blue">
                           <Camera className="w-3 h-3" /> {o.fotosUrls.length}
                         </span>
                       )}
@@ -613,17 +619,16 @@ function OrdenesContent() {
 
                 <div className="space-y-1 mb-3 text-sm">
                   <p className="truncate">
-                    <span className="text-rm-text-muted/60">Equipo:</span>{" "}
+                    <span className="text-rm-text-muted">Equipo:</span>{" "}
                     <span className="text-white font-medium">
                       {o.equipo} {o.marca} {o.modelo}
                     </span>
                   </p>
                   <p className="line-clamp-1 text-xs sm:text-sm">
-                    <span className="text-rm-text-muted/60">Falla:</span>{" "}
-                    <span className="text-rm-text-muted">{o.problemaReportado}</span>
+                    <span className="text-rm-text-muted">Falla: {o.problemaReportado}</span>
                   </p>
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                    <p className="text-xs text-rm-text-muted/50 flex items-center gap-1">
+                    <p className="text-xs text-rm-text-muted flex items-center gap-1">
                       <Clock className="w-3 h-3" /> {formatDate(o.fechaIngreso)}
                     </p>
                     {o.presupuesto > 0 && (
@@ -639,7 +644,8 @@ function OrdenesContent() {
                 <button
                   type="button"
                   onClick={() => handleSendWhatsApp(o)}
-                  className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 active:scale-95 transition-all"
+                  aria-label={`Enviar WhatsApp a ${o.clienteNombre}`}
+                  className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 hover:bg-emerald-200/80 dark:text-emerald-300 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:hover:bg-emerald-500/20 active:scale-95 transition-all"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" />
                   <span>WhatsApp</span>
@@ -649,7 +655,8 @@ function OrdenesContent() {
                   <button
                     type="button"
                     onClick={() => openDeliverModal(o)}
-                    className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-rm-blue bg-rm-blue/15 border border-rm-blue/25 active:scale-95 transition-all"
+                    aria-label={`Entregar y cobrar orden de ${o.clienteNombre}`}
+                    className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-blue-800 bg-blue-100 border border-blue-300 hover:bg-blue-200/80 dark:text-rm-blue dark:bg-rm-blue/15 dark:border-rm-blue/25 active:scale-95 transition-all"
                   >
                     <ArrowRightCircle className="w-4 h-4 shrink-0" />
                     <span>Entregar</span>
@@ -658,7 +665,8 @@ function OrdenesContent() {
                   <button
                     type="button"
                     onClick={() => handleAdvanceEstado(o)}
-                    className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 active:scale-95 transition-all"
+                    aria-label={`Avanzar estado de orden de ${o.clienteNombre}`}
+                    className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 hover:bg-emerald-200/80 dark:text-emerald-300 dark:bg-emerald-400/10 dark:border-emerald-400/20 active:scale-95 transition-all"
                   >
                     <ArrowRightCircle className="w-4 h-4 shrink-0" />
                     <span>Avanzar</span>
@@ -667,6 +675,7 @@ function OrdenesContent() {
                   <button
                     type="button"
                     onClick={() => handleCopyTrackingLink(o)}
+                    aria-label={`Copiar link de seguimiento de ${o.clienteNombre}`}
                     className="btn-glass flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 text-xs active:scale-95"
                   >
                     <Copy className="w-4 h-4 shrink-0" />
@@ -677,6 +686,7 @@ function OrdenesContent() {
                 <button
                   type="button"
                   onClick={() => setDetailId(o.id)}
+                  aria-label={`Abrir detalle de orden de ${o.clienteNombre}`}
                   className="btn-glass flex items-center justify-center min-h-[42px] px-2.5 text-xs active:scale-95"
                 >
                   Detalle
@@ -718,8 +728,9 @@ function OrdenesContent() {
             </div>
 
             <div>
-              <label className={lc}>Cambiar estado rápido</label>
+              <label htmlFor="detail-estado" className={lc}>Cambiar estado rápido</label>
               <select
+                id="detail-estado"
                 value={showDetail.estado}
                 onChange={(e) => {
                   const nextState = e.target.value as EstadoOrden;
@@ -739,31 +750,31 @@ function OrdenesContent() {
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Cliente</p>
+                <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Cliente</p>
                 <p className="text-white font-semibold text-sm">{showDetail.clienteNombre}</p>
               </div>
               <div>
-                <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Teléfono</p>
+                <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Teléfono</p>
                 <a href={`tel:${showDetail.clienteTelefono}`} className="text-rm-blue font-semibold text-sm block">
                   {showDetail.clienteTelefono}
                 </a>
                 {showDetail.clienteTelefonoNorm ? (
-                  <p className="text-[11px] font-mono text-emerald-400">+{showDetail.clienteTelefonoNorm}</p>
+                  <p className="text-xs font-mono text-emerald-700 dark:text-emerald-400">+{showDetail.clienteTelefonoNorm}</p>
                 ) : null}
               </div>
               <div>
-                <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Equipo</p>
+                <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Equipo</p>
                 <p className="text-white text-sm">
                   {showDetail.equipo} {showDetail.marca} {showDetail.modelo}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Presupuesto</p>
+                <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Presupuesto</p>
                 <p className="text-white font-mono text-sm">{formatCurrency(showDetail.presupuesto)}</p>
               </div>
               {showDetail.clienteDireccion ? (
                 <div className="col-span-2">
-                  <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Dirección</p>
+                  <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Dirección</p>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(showDetail.clienteDireccion)}`}
                     target="_blank"
@@ -778,14 +789,14 @@ function OrdenesContent() {
               ) : null}
               {showDetail.accesorios ? (
                 <div className="col-span-2">
-                  <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Accesorios recibidos</p>
+                  <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Accesorios recibidos</p>
                   <p className="text-white text-sm">{showDetail.accesorios}</p>
                 </div>
               ) : null}
               {showDetail.garantiaHasta ? (
                 <div className="col-span-2">
-                  <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Garantía hasta</p>
-                  <p className="text-emerald-400 font-semibold text-sm flex items-center gap-1.5">
+                  <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Garantía hasta</p>
+                  <p className="text-emerald-700 dark:text-emerald-400 font-semibold text-sm flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4" /> {formatDate(showDetail.garantiaHasta)}
                   </p>
                 </div>
@@ -793,11 +804,11 @@ function OrdenesContent() {
             </div>
 
             <div>
-              <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Problema</p>
+              <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Problema</p>
               <p className="text-white text-sm">{showDetail.problemaReportado || "-"}</p>
             </div>
             <div>
-              <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-1">Diagnóstico</p>
+              <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Diagnóstico</p>
               <p className="text-white text-sm">{showDetail.diagnostico || "-"}</p>
             </div>
 
@@ -858,7 +869,7 @@ function OrdenesContent() {
                 <button
                   type="button"
                   onClick={() => void handleRegresarEstado(showDetail)}
-                  className="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 active:scale-95 transition-all"
+                  className="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30 active:scale-95 transition-all"
                 >
                   <Undo2 className="w-4 h-4" /> Volver atrás
                 </button>
@@ -866,7 +877,7 @@ function OrdenesContent() {
                 <button
                   type="button"
                   onClick={() => setDeleteConfirm(showDetail.id)}
-                  className="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold text-red-400 bg-red-500/10 border border-red-500/20 active:scale-95 transition-all"
+                  className="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold text-red-800 bg-red-100 border border-red-300 dark:text-red-400 dark:bg-red-500/10 dark:border-red-500/20 active:scale-95 transition-all"
                 >
                   <Trash2 className="w-4 h-4" /> Eliminar
                 </button>
@@ -877,23 +888,23 @@ function OrdenesContent() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirm(showDetail.id)}
-                className="w-full flex items-center justify-center gap-2 px-4 min-h-[42px] rounded-xl text-xs font-bold text-red-400 bg-red-500/10 border border-red-500/20 active:scale-95 transition-all"
+                className="w-full flex items-center justify-center gap-2 px-4 min-h-[42px] rounded-xl text-xs font-bold text-red-800 bg-red-100 border border-red-300 dark:text-red-400 dark:bg-red-500/10 dark:border-red-500/20 active:scale-95 transition-all"
               >
                 <Trash2 className="w-4 h-4" /> Eliminar orden
               </button>
             )}
 
             <div>
-              <p className="text-[10px] text-rm-text-muted uppercase tracking-wider mb-3">Historial</p>
+              <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-3">Historial</p>
               {showDetail.historial.map((h, i) => (
                 <div key={h.id} className="flex gap-3">
                   <div className="flex flex-col items-center">
                     <div
                       className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                        i === showDetail.historial.length - 1 ? "bg-rm-blue" : "bg-white/10"
+                        i === showDetail.historial.length - 1 ? "bg-rm-blue" : "bg-white/20"
                       }`}
                     />
-                    {i < showDetail.historial.length - 1 && <div className="w-px flex-1 bg-white/5" />}
+                    {i < showDetail.historial.length - 1 && <div className="w-px flex-1 bg-white/10" />}
                   </div>
                   <div className="pb-3 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -901,7 +912,7 @@ function OrdenesContent() {
                         label={ESTADO_ORDEN_LABELS[h.estadoNuevo] || h.estadoNuevo}
                         colorClasses={ESTADO_ORDEN_COLORS[h.estadoNuevo] || "bg-white/5 text-rm-text-muted border-white/10"}
                       />
-                      <span className="text-[10px] text-rm-text-muted">{formatDateTime(h.fecha)}</span>
+                      <span className="text-xs text-rm-text-muted">{formatDateTime(h.fecha)}</span>
                     </div>
                     {h.nota && <p className="text-xs text-rm-text-muted mt-1">{h.nota}</p>}
                   </div>
@@ -917,10 +928,11 @@ function OrdenesContent() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Segmented Modalidad Toggle */}
           <div>
-            <label className={lc}>Modalidad</label>
-            <div className="grid grid-cols-2 gap-2">
+            <p className={lc}>Modalidad</p>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Modalidad de servicio">
               <button
                 type="button"
+                aria-pressed={form.modalidad === "taller"}
                 onClick={() => setForm({ ...form, modalidad: "taller" })}
                 className={`flex items-center justify-center gap-2 min-h-[44px] rounded-xl text-sm font-bold border transition-all active:scale-95 ${
                   form.modalidad === "taller"
@@ -932,10 +944,11 @@ function OrdenesContent() {
               </button>
               <button
                 type="button"
+                aria-pressed={form.modalidad === "domicilio"}
                 onClick={() => setForm({ ...form, modalidad: "domicilio" })}
                 className={`flex items-center justify-center gap-2 min-h-[44px] rounded-xl text-sm font-bold border transition-all active:scale-95 ${
                   form.modalidad === "domicilio"
-                    ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                    ? "bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40"
                     : "bg-white/[0.03] text-rm-text-muted border-white/10"
                 }`}
               >
@@ -946,8 +959,9 @@ function OrdenesContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className={lc}>Cliente *</label>
+              <label htmlFor="orden-cliente" className={lc}>Cliente *</label>
               <input
+                id="orden-cliente"
                 type="text"
                 autoComplete="name"
                 required
@@ -958,30 +972,39 @@ function OrdenesContent() {
               />
             </div>
             <div>
-              <label className={lc}>Teléfono *</label>
+              <label htmlFor="orden-telefono" className={lc}>Teléfono *</label>
               <input
+                id="orden-telefono"
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
                 required
+                aria-invalid={Boolean(form.clienteTelefono.trim() && normalizedTelPreview.length < 12)}
+                aria-describedby="orden-telefono-hint"
                 value={form.clienteTelefono}
                 onChange={(e) => setForm({ ...form, clienteTelefono: e.target.value })}
                 className={ic}
                 placeholder="11 1234-5678"
               />
-              {form.clienteTelefono.trim() ? (
-                normalizedTelPreview.length >= 12 ? (
-                  <p className="text-[11px] text-emerald-400 font-mono mt-1">WhatsApp: +{normalizedTelPreview}</p>
-                ) : (
-                  <p className="text-[11px] text-amber-400 mt-1">Revisá el código de área/número para WhatsApp</p>
-                )
-              ) : null}
+              <div id="orden-telefono-hint" aria-live="polite">
+                {form.clienteTelefono.trim() ? (
+                  normalizedTelPreview.length >= 12 ? (
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400 font-mono mt-1">
+                      WhatsApp: +{normalizedTelPreview}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-amber-800 dark:text-amber-400 mt-1">
+                      Revisá el código de área/número para WhatsApp
+                    </p>
+                  )
+                ) : null}
+              </div>
             </div>
           </div>
 
           {customerSuggestions.length > 0 && (
             <div className="rounded-2xl border border-rm-blue/25 bg-rm-blue/5 p-2.5 space-y-1.5">
-              <p className="text-[11px] font-semibold text-rm-blue px-1">Clientes frecuentes</p>
+              <p className="text-xs font-semibold text-rm-blue px-1">Clientes frecuentes</p>
               <div className="space-y-1">
                 {customerSuggestions.map((c) => (
                   <button
@@ -1010,8 +1033,9 @@ function OrdenesContent() {
 
           {form.modalidad === "domicilio" && (
             <div>
-              <label className={lc}>Dirección *</label>
+              <label htmlFor="orden-direccion" className={lc}>Dirección *</label>
               <input
+                id="orden-direccion"
                 type="text"
                 autoComplete="street-address"
                 required
@@ -1025,18 +1049,19 @@ function OrdenesContent() {
 
           {/* Quick-select equipment chips + input */}
           <div>
-            <label className={lc}>Equipo *</label>
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-2">
+            <label htmlFor="orden-equipo" className={lc}>Equipo *</label>
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-2" role="group" aria-label="Equipos frecuentes">
               {QUICK_EQUIPMENT_CHIPS.map((chip) => {
                 const selected = form.equipo.trim().toLowerCase() === chip.toLowerCase();
                 return (
                   <button
                     key={chip}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => setForm({ ...form, equipo: chip })}
                     className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-95 ${
                       selected
-                        ? "bg-rm-blue/20 text-rm-blue border-rm-blue/40"
+                        ? "bg-blue-100 text-blue-900 border-blue-300 dark:bg-rm-blue/20 dark:text-rm-blue dark:border-rm-blue/40"
                         : "bg-white/[0.03] text-rm-text-muted border-white/10 hover:text-white"
                     }`}
                   >
@@ -1046,6 +1071,7 @@ function OrdenesContent() {
               })}
             </div>
             <input
+              id="orden-equipo"
               type="text"
               required
               value={form.equipo}
@@ -1056,8 +1082,9 @@ function OrdenesContent() {
           </div>
 
           <div>
-            <label className={lc}>Problema *</label>
+            <label htmlFor="orden-problema" className={lc}>Problema *</label>
             <textarea
+              id="orden-problema"
               rows={2}
               required
               value={form.problemaReportado}
@@ -1082,9 +1109,9 @@ function OrdenesContent() {
           ) : (
             <div className="pt-2 border-t border-white/5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className={`${lc} mb-0`}>
+                <p className={`${lc} mb-0`}>
                   Fotos de ingreso ({pendingPhotos.length}/{MAX_ORDER_PHOTOS})
-                </label>
+                </p>
                 {pendingPhotos.length < MAX_ORDER_PHOTOS && (
                   <div className="flex items-center gap-2">
                     <input
@@ -1140,6 +1167,7 @@ function OrdenesContent() {
                         type="button"
                         disabled={saving}
                         onClick={() => handleRemovePendingPhoto(item.id)}
+                        aria-label={`Quitar foto ${idx + 1}`}
                         className="absolute top-1.5 right-1.5 p-1 rounded-lg bg-black/70 hover:bg-red-600 text-white transition-colors"
                         title="Quitar foto"
                       >
@@ -1156,6 +1184,7 @@ function OrdenesContent() {
           <div className="pt-2 border-t border-white/5">
             <button
               type="button"
+              aria-expanded={showMoreFields}
               onClick={() => setShowMoreFields((prev) => !prev)}
               className="w-full flex items-center justify-between py-2.5 px-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-semibold text-rm-text-muted hover:text-white transition-colors"
             >
@@ -1167,8 +1196,9 @@ function OrdenesContent() {
               <div className="space-y-4 pt-4">
                 {editingId && (
                   <div>
-                    <label className={lc}>Estado</label>
+                    <label htmlFor="orden-estado" className={lc}>Estado</label>
                     <select
+                      id="orden-estado"
                       value={form.estado}
                       onChange={(e) => setForm({ ...form, estado: e.target.value as EstadoOrden })}
                       className={ic}
@@ -1184,8 +1214,9 @@ function OrdenesContent() {
 
                 {form.modalidad === "taller" && (
                   <div>
-                    <label className={lc}>Dirección (opcional)</label>
+                    <label htmlFor="orden-direccion-taller" className={lc}>Dirección (opcional)</label>
                     <input
+                      id="orden-direccion-taller"
                       type="text"
                       autoComplete="street-address"
                       value={form.clienteDireccion}
@@ -1198,8 +1229,9 @@ function OrdenesContent() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className={lc}>Marca</label>
+                    <label htmlFor="orden-marca" className={lc}>Marca</label>
                     <input
+                      id="orden-marca"
                       type="text"
                       value={form.marca}
                       onChange={(e) => setForm({ ...form, marca: e.target.value })}
@@ -1208,8 +1240,9 @@ function OrdenesContent() {
                     />
                   </div>
                   <div>
-                    <label className={lc}>Modelo</label>
+                    <label htmlFor="orden-modelo" className={lc}>Modelo</label>
                     <input
+                      id="orden-modelo"
                       type="text"
                       value={form.modelo}
                       onChange={(e) => setForm({ ...form, modelo: e.target.value })}
@@ -1220,8 +1253,9 @@ function OrdenesContent() {
                 </div>
 
                 <div>
-                  <label className={lc}>Accesorios recibidos</label>
+                  <label htmlFor="orden-accesorios" className={lc}>Accesorios recibidos</label>
                   <input
+                    id="orden-accesorios"
                     type="text"
                     value={form.accesorios}
                     onChange={(e) => setForm({ ...form, accesorios: e.target.value })}
@@ -1231,8 +1265,9 @@ function OrdenesContent() {
                 </div>
 
                 <div>
-                  <label className={lc}>Diagnóstico</label>
+                  <label htmlFor="orden-diagnostico" className={lc}>Diagnóstico</label>
                   <textarea
+                    id="orden-diagnostico"
                     rows={2}
                     value={form.diagnostico}
                     onChange={(e) => setForm({ ...form, diagnostico: e.target.value })}
@@ -1243,8 +1278,9 @@ function OrdenesContent() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className={lc}>Presupuesto ($)</label>
+                    <label htmlFor="orden-presupuesto" className={lc}>Presupuesto ($)</label>
                     <input
+                      id="orden-presupuesto"
                       type="number"
                       inputMode="numeric"
                       min="0"
@@ -1254,8 +1290,9 @@ function OrdenesContent() {
                     />
                   </div>
                   <div>
-                    <label className={lc}>Fecha ingreso</label>
+                    <label htmlFor="orden-fecha-ingreso" className={lc}>Fecha ingreso</label>
                     <input
+                      id="orden-fecha-ingreso"
                       type="date"
                       value={form.fechaIngreso}
                       onChange={(e) => setForm({ ...form, fechaIngreso: e.target.value })}
@@ -1263,8 +1300,9 @@ function OrdenesContent() {
                     />
                   </div>
                   <div>
-                    <label className={lc}>Fecha estimada</label>
+                    <label htmlFor="orden-fecha-estimada" className={lc}>Fecha estimada</label>
                     <input
+                      id="orden-fecha-estimada"
                       type="date"
                       value={form.fechaEstimada}
                       onChange={(e) => setForm({ ...form, fechaEstimada: e.target.value })}
@@ -1272,8 +1310,9 @@ function OrdenesContent() {
                     />
                   </div>
                   <div>
-                    <label className={lc}>Garantía hasta</label>
+                    <label htmlFor="orden-garantia" className={lc}>Garantía hasta</label>
                     <input
+                      id="orden-garantia"
                       type="date"
                       value={form.garantiaHasta}
                       onChange={(e) => setForm({ ...form, garantiaHasta: e.target.value })}
@@ -1359,8 +1398,9 @@ function OrdenesContent() {
             </strong>
           </p>
           <div>
-            <label className={lc}>Nota al historial (Opcional)</label>
+            <label htmlFor="nota-estado" className={lc}>Nota al historial (Opcional)</label>
             <textarea
+              id="nota-estado"
               rows={3}
               value={estadoNota}
               onChange={(e) => setEstadoNota(e.target.value)}
@@ -1414,8 +1454,9 @@ function OrdenesContent() {
             </div>
 
             <div>
-              <label className={lc}>Diagnóstico técnico</label>
+              <label htmlFor="quote-diagnostico" className={lc}>Diagnóstico técnico</label>
               <textarea
+                id="quote-diagnostico"
                 rows={3}
                 value={quoteDiagnostico}
                 onChange={(e) => setQuoteDiagnostico(e.target.value)}
@@ -1425,8 +1466,9 @@ function OrdenesContent() {
             </div>
 
             <div>
-              <label className={lc}>Presupuesto ($ ARS)</label>
+              <label htmlFor="quote-monto" className={lc}>Presupuesto ($ ARS)</label>
               <input
+                id="quote-monto"
                 type="number"
                 inputMode="numeric"
                 min="0"
@@ -1481,8 +1523,9 @@ function OrdenesContent() {
             </div>
 
             <div>
-              <label className={lc}>Monto cobrado ($ ARS)</label>
+              <label htmlFor="deliver-monto" className={lc}>Monto cobrado ($ ARS)</label>
               <input
+                id="deliver-monto"
                 type="number"
                 inputMode="numeric"
                 min="0"
@@ -1494,8 +1537,8 @@ function OrdenesContent() {
             </div>
 
             <div>
-              <label className={lc}>Medio de pago</label>
-              <div className="grid grid-cols-3 gap-2">
+              <p className={lc}>Medio de pago</p>
+              <div className="grid grid-cols-3 gap-2" role="group" aria-label="Medio de pago">
                 {(
                   [
                     { key: "efectivo", label: "Efectivo" },
@@ -1506,6 +1549,7 @@ function OrdenesContent() {
                   <button
                     key={item.key}
                     type="button"
+                    aria-pressed={deliverMetodo === item.key}
                     onClick={() => setDeliverMetodo(item.key)}
                     className={`min-h-[44px] px-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
                       deliverMetodo === item.key
@@ -1520,8 +1564,8 @@ function OrdenesContent() {
             </div>
 
             <div>
-              <label className={lc}>Garantía</label>
-              <div className="grid grid-cols-4 gap-1.5">
+              <p className={lc}>Garantía</p>
+              <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Plazo de garantía">
                 {(
                   [
                     { days: 0, label: "Sin" },
@@ -1533,10 +1577,11 @@ function OrdenesContent() {
                   <button
                     key={opt.days}
                     type="button"
+                    aria-pressed={deliverWarrantyDays === opt.days}
                     onClick={() => setDeliverWarrantyDays(opt.days)}
                     className={`min-h-[42px] px-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
                       deliverWarrantyDays === opt.days
-                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                        ? "bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40"
                         : "bg-white/[0.03] text-rm-text-muted border-white/10"
                     }`}
                   >

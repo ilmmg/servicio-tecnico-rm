@@ -23,6 +23,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-screen bg-rm-black transition-colors duration-300">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[150] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-rm-blue focus:text-white focus:font-bold"
+      >
+        Saltar al contenido
+      </a>
       <Toaster position="top-center" theme={theme} richColors duration={3000} />
 
       {/* Mobile Top Bar */}
@@ -55,7 +61,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
-      <main className="lg:ml-64 min-h-screen transition-all duration-300">
+      <main id="main-content" className="lg:ml-64 min-h-screen transition-all duration-300">
         <div className="p-4 pb-24 lg:p-6 lg:pb-6 max-w-[1400px] mx-auto w-full">{children}</div>
       </main>
 
@@ -75,7 +81,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`flex flex-col items-center justify-center min-h-[56px] gap-1 text-[11px] font-semibold transition-colors active:scale-95 ${
+                aria-current={isActive ? "page" : undefined}
+                className={`flex flex-col items-center justify-center min-h-[56px] gap-1 text-xs font-semibold transition-colors active:scale-95 ${
                   isActive ? "text-rm-blue" : "text-rm-text-muted hover:text-white"
                 }`}
               >

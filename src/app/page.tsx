@@ -100,11 +100,20 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-rm-black text-rm-text transition-colors">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[150] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-rm-blue focus:text-white focus:font-bold"
+      >
+        Saltar al contenido
+      </a>
 
       {/* ============================== */}
       {/* NAVBAR */}
       {/* ============================== */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-rm-black/80 backdrop-blur-md border-b border-rm-border/50">
+      <nav
+        aria-label="Navegación principal"
+        className="fixed top-0 left-0 right-0 z-50 bg-rm-black/80 backdrop-blur-md border-b border-rm-border/50"
+      >
         <div className="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center">
             <Image src="/images/logo-rm.png" alt="RM Logo" width={150} height={40} className="object-contain h-10 w-auto" />
@@ -185,6 +194,7 @@ export default function Home() {
       {/* ============================== */}
       {/* HERO — v2.0 */}
       {/* ============================== */}
+      <main id="main-content">
       <section className="relative pt-24 pb-14 sm:pt-40 sm:pb-24 px-5 sm:px-6 overflow-hidden">
         {/* Glow animado */}
         <div className="hero-glow" />
@@ -360,7 +370,7 @@ export default function Home() {
         <div className="max-w-2xl mx-auto">
           <div className="liquid-glass rounded-2xl px-5 py-8 sm:px-12 sm:py-14">
             <div className="text-center mb-10">
-              <span className="inline-block px-4 py-1.5 promo-badge rounded-full text-orange-400 text-xs font-bold mb-5">
+              <span className="inline-block px-4 py-1.5 promo-badge rounded-full text-orange-700 dark:text-orange-400 text-xs font-bold mb-5">
                 🏷️ 10% OFF abonando en efectivo
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
@@ -420,6 +430,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </main>
 
       {/* ============================== */}
       {/* FOOTER */}
@@ -446,7 +457,7 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-4 text-xs">
             <span>© {new Date().getFullYear()} Todos los derechos reservados.</span>
-            <Link href="/admin" className="opacity-60 hover:opacity-100 hover:text-rm-text transition-opacity">
+            <Link href="/admin" className="hover:text-rm-text underline-offset-2 hover:underline transition-colors">
               Acceso interno
             </Link>
           </div>

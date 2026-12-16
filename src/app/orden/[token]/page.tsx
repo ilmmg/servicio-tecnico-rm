@@ -73,8 +73,8 @@ export default async function OrdenPublicPage({ params }: OrdenPublicPageProps) 
         </div>
 
         {!orden ? (
-          <div className="liquid-glass rounded-3xl p-8 text-center border border-red-500/15 space-y-4">
-            <AlertCircle className="w-12 h-12 text-red-400 mx-auto" />
+          <div className="liquid-glass rounded-3xl p-8 text-center border border-red-500/20 space-y-4">
+            <AlertCircle className="w-12 h-12 text-red-600 dark:text-red-400 mx-auto" />
             <h1 className="text-2xl font-black text-white">No encontramos esa orden</h1>
             <p className="text-sm text-rm-text-muted max-w-md mx-auto">
               Verificá que el enlace de seguimiento esté completo o consultanos directo por WhatsApp.
@@ -124,7 +124,7 @@ export default async function OrdenPublicPage({ params }: OrdenPublicPageProps) 
                 </div>
 
                 <div className="sm:text-right">
-                  <p className="text-[11px] text-rm-text-muted uppercase font-bold mb-1.5">Estado actual</p>
+                  <p className="text-xs text-rm-text-muted uppercase font-bold mb-1.5">Estado actual</p>
                   <span
                     className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold border ${
                       ESTADO_ORDEN_COLORS[orden.estado] || "bg-white/5 text-rm-text-muted border-white/10"
@@ -139,17 +139,17 @@ export default async function OrdenPublicPage({ params }: OrdenPublicPageProps) 
                 <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/5">
                   {orden.diagnostico ? (
                     <div>
-                      <p className="text-[11px] text-rm-text-muted uppercase font-bold mb-1">Diagnóstico técnico</p>
+                      <p className="text-xs text-rm-text-muted uppercase font-bold mb-1">Diagnóstico técnico</p>
                       <p className="text-sm text-white leading-relaxed">{orden.diagnostico}</p>
                     </div>
                   ) : null}
                   {orden.presupuesto && orden.presupuesto > 0 ? (
                     <div>
-                      <p className="text-[11px] text-rm-text-muted uppercase font-bold mb-1">Presupuesto</p>
+                      <p className="text-xs text-rm-text-muted uppercase font-bold mb-1">Presupuesto</p>
                       <p className="text-xl font-black font-mono text-white">
                         {formatCurrency(orden.presupuesto)}
                       </p>
-                      <p className="text-xs text-orange-400 mt-0.5">10% OFF abonando en efectivo</p>
+                      <p className="text-xs text-orange-700 dark:text-orange-400 mt-0.5 font-medium">10% OFF abonando en efectivo</p>
                     </div>
                   ) : null}
                 </div>
@@ -164,11 +164,11 @@ export default async function OrdenPublicPage({ params }: OrdenPublicPageProps) 
                   ) : null}
                   {orden.fecha_estimada ? (
                     <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-amber-400" /> Estimada: {formatDate(orden.fecha_estimada)}
+                      <Calendar className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" /> Estimada: {formatDate(orden.fecha_estimada)}
                     </span>
                   ) : null}
                   {orden.garantia_hasta ? (
-                    <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
+                    <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
                       <ShieldCheck className="w-3.5 h-3.5" /> Garantía hasta: {formatDate(orden.garantia_hasta)}
                     </span>
                   ) : null}

@@ -30,12 +30,14 @@ export default function PublicWorkStatus() {
   const [result, setResult] = useState<PublicOrdenResult | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [invalidFormat, setInvalidFormat] = useState(false);
+  const [pasteFeedback, setPasteFeedback] = useState("");
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = searchId.trim();
     if (!trimmed) return;
 
+    setPasteFeedback("");
     setHasSearched(true);
     setResult(null);
 
@@ -64,11 +66,16 @@ export default function PublicWorkStatus() {
   };
 
   const handlePaste = async () => {
+    setPasteFeedback("");
     try {
       const text = await navigator.clipboard.readText();
-      if (text) setSearchId(text.trim());
+      if (text) {
+        setSearchId(text.trim());
+      } else {
+        setPasteFeedback("El portapapeles está vacío. Pegalo manteniendo presionado el campo.");
+      }
     } catch {
-      // Clipboard permission denied or unsupported
+      setPasteFeedback("No pudimos leer el portapapeles automáticamente. Pegalo manteniendo presionado el campo.");
     }
   };
 
@@ -77,12 +84,12 @@ export default function PublicWorkStatus() {
   const trackingSlug = orden?.public_token || orden?.id;
 
   return (
-    <div className="min-h-screen bg-rm-black text-white p-4 sm:p-6">
+    <div className="min-h-screen bg-rm-black text-rm-text p-4 sm:p-6">
       <div className="max-w-2xl mx-auto space-y-8 pt-6 sm:pt-10 pb-16">
         <div className="text-center space-y-3 sm:space-y-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-rm-text-muted hover:text-white transition-colors mb-2"
+            className="inline-flex items-center gap-2 text-sm text-rm-text-muted hover:text-rm-text transition-colors mb-2"
           >
             <ArrowLeft className="w-4 h-4" /> Volver al inicio
           </Link>
@@ -91,52 +98,69 @@ export default function PublicWorkStatus() {
               <Snowflake className="w-8 h-8 text-rm-blue" />
             </div>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Seguimiento de Reparación</h1>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">Seguimiento de Reparación</h1>
           <p className="text-sm sm:text-base text-rm-text-muted">
             Pegá el código de seguimiento que te enviamos por WhatsApp para ver el estado actual de tu equipo.
           </p>
         </div>
 
-        <form onSubmit={handleSearch} className="liquid-glass p-2 rounded-2xl flex flex-col sm:flex-row gap-2 border border-white/5 shadow-2xl">
-          <div className="relative flex-1 flex items-center">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-rm-text-muted pointer-events-none" />
-            <input
-              type="text"
-              value={searchId}
-              onChange={(e) => setSearchId(e.target.value)}
-              placeholder="Pegá tu código de seguimiento..."
-              className="w-full min-h-[48px] bg-transparent border-none py-3 pl-11 pr-20 text-white focus:ring-0 focus:outline-none placeholder:text-white/25 font-mono text-base"
-            />
-            <button
-              type="button"
-              onClick={() => void handlePaste()}
-              className="absolute right-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-rm-text-muted hover:text-white transition-colors"
-            >
-              Pegar
-            </button>
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="min-h-[48px] w-full sm:w-auto bg-rm-blue disabled:opacity-50 hover:bg-rm-blue/80 text-white font-bold px-6 sm:px-8 rounded-xl transition-all shadow-lg shadow-rm-blue/20 active:scale-95"
+        <div className="space-y-2">
+          <form
+            onSubmit={handleSearch}
+            className="liquid-glass p-2 rounded-2xl flex flex-col sm:flex-row gap-2 border border-white/5 shadow-2xl focus-within:ring-2 focus-within:ring-rm-blue"
           >
-            {loading ? "Buscando..." : "Buscar"}
-          </button>
-        </form>
+            <div className="relative flex-1 flex items-center">
+              <label htmlFor="tracking-code" className="sr-only">
+                Código de seguimiento
+              </label>
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-rm-text-muted pointer-events-none" />
+              <input
+                id="tracking-code"
+                type="text"
+                value={searchId}
+                onChange={(e) => setSearchId(e.target.value)}
+                placeholder="Pegá tu código de seguimiento..."
+                className="w-full min-h-[48px] bg-transparent border-none py-3 pl-11 pr-20 text-rm-text focus:ring-0 focus:outline-none placeholder:text-rm-text-muted font-mono text-base"
+              />
+              <button
+                type="button"
+                onClick={() => void handlePaste()}
+                className="absolute right-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-rm-text-muted hover:text-white transition-colors"
+              >
+                Pegar
+              </button>
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="min-h-[48px] w-full sm:w-auto bg-rm-blue disabled:opacity-50 hover:bg-rm-blue/80 text-white font-bold px-6 sm:px-8 rounded-xl transition-all shadow-lg shadow-rm-blue/20 active:scale-95"
+            >
+              {loading ? "Buscando..." : "Buscar"}
+            </button>
+          </form>
 
-        {hasSearched && !loading && !orden && (
-          <div className="liquid-glass p-8 rounded-2xl text-center border border-red-500/15 space-y-2">
-            <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-2" />
-            <h3 className="text-xl font-bold">
-              {invalidFormat ? "Formato de código inválido" : "No encontramos esa orden"}
-            </h3>
-            <p className="text-rm-text-muted text-sm">
-              {invalidFormat
-                ? "Pegá el código completo (o abrí directamente el link que te enviamos por WhatsApp)."
-                : "Verificá que el código sea correcto e intentá de nuevo."}
+          {pasteFeedback ? (
+            <p role="status" aria-live="polite" className="text-xs text-amber-800 dark:text-amber-300 px-2">
+              {pasteFeedback}
             </p>
-          </div>
-        )}
+          ) : null}
+        </div>
+
+        <div aria-live="polite">
+          {hasSearched && !loading && !orden && (
+            <div className="liquid-glass p-8 rounded-2xl text-center border border-red-500/20 space-y-2">
+              <AlertCircle className="w-12 h-12 text-red-600 dark:text-red-400 mx-auto mb-2" />
+              <h2 className="text-xl font-bold text-white">
+                {invalidFormat ? "Formato de código inválido" : "No encontramos esa orden"}
+              </h2>
+              <p className="text-rm-text-muted text-sm">
+                {invalidFormat
+                  ? "Pegá el código completo (o abrí directamente el link que te enviamos por WhatsApp)."
+                  : "Verificá que el código sea correcto e intentá de nuevo."}
+              </p>
+            </div>
+          )}
+        </div>
 
         {orden && (
           <div className="space-y-6">
@@ -149,7 +173,7 @@ export default function PublicWorkStatus() {
                   <span className="text-xs font-bold text-rm-blue uppercase tracking-widest bg-rm-blue/10 px-3 py-1 rounded-full border border-rm-blue/20">
                     {orden.numero_orden ? `Orden #${orden.numero_orden}` : `Orden ${orden.id.slice(0, 8)}`}
                   </span>
-                  <h2 className="text-3xl font-black mt-2">{orden.equipo}</h2>
+                  <h2 className="text-3xl font-black mt-2 text-white">{orden.equipo}</h2>
                   {(orden.marca || orden.modelo) && (
                     <p className="text-rm-text-muted font-medium">
                       {[orden.marca, orden.modelo].filter(Boolean).join(" ")}
@@ -172,13 +196,13 @@ export default function PublicWorkStatus() {
                 <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/5">
                   {orden.diagnostico ? (
                     <div>
-                      <p className="text-[11px] text-rm-text-muted uppercase font-bold mb-1">Diagnóstico</p>
+                      <p className="text-xs text-rm-text-muted uppercase font-bold mb-1">Diagnóstico</p>
                       <p className="text-sm text-white">{orden.diagnostico}</p>
                     </div>
                   ) : null}
                   {orden.presupuesto && orden.presupuesto > 0 ? (
                     <div>
-                      <p className="text-[11px] text-rm-text-muted uppercase font-bold mb-1">Presupuesto</p>
+                      <p className="text-xs text-rm-text-muted uppercase font-bold mb-1">Presupuesto</p>
                       <p className="text-lg font-black font-mono text-white">
                         {formatCurrency(orden.presupuesto)}
                       </p>
@@ -195,7 +219,7 @@ export default function PublicWorkStatus() {
                     </span>
                   ) : null}
                   {orden.garantia_hasta ? (
-                    <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
+                    <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
                       <ShieldCheck className="w-3.5 h-3.5" /> Garantía: {formatDate(orden.garantia_hasta)}
                     </span>
                   ) : null}

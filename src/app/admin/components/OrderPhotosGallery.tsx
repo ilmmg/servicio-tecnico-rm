@@ -38,6 +38,7 @@ export default function OrderPhotosGallery({
   const [loadingUrls, setLoadingUrls] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [removingPath, setRemovingPath] = useState<string | null>(null);
+  const [confirmDeletePath, setConfirmDeletePath] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const pathsKey = photoPaths.join("|");
@@ -67,6 +68,12 @@ export default function OrderPhotosGallery({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathsKey, getSignedPhotoUrls]);
+
+  useEffect(() => {
+    if (!confirmDeletePath) return;
+    const timer = window.setTimeout(() => setConfirmDeletePath(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [confirmDeletePath]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -100,7 +107,13 @@ export default function OrderPhotosGallery({
     }
   };
 
-  const handleRemove = async (path: string) => {
+  const handleDeleteTap = async (path: string) => {
+    if (confirmDeletePath !== path) {
+      setConfirmDeletePath(path);
+      return;
+    }
+
+    setConfirmDeletePath(null);
     setRemovingPath(path);
     try {
       await onRemovePhoto(ordenId, path);
@@ -118,11 +131,11 @@ export default function OrderPhotosGallery({
     <div className={compact ? "space-y-3" : "space-y-3 pt-1"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] text-rm-text-muted uppercase tracking-wider font-semibold">
+          <p className="text-xs text-rm-text-muted uppercase tracking-wider font-semibold">
             Fotos de ingreso ({photoPaths.length}/{MAX_ORDER_PHOTOS})
           </p>
           {!compact && (
-            <p className="text-[11px] text-rm-text-muted/70">
+            <p className="text-xs text-rm-text-muted mt-0.5">
               Se comprimen automáticamente en tu celular antes de subir
             </p>
           )}
@@ -174,7 +187,11 @@ export default function OrderPhotosGallery({
       </div>
 
       {uploading && (
-        <div className="flex items-center gap-2 text-xs text-rm-blue bg-rm-blue/10 border border-rm-blue/20 rounded-xl px-3 py-2">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 text-xs text-blue-800 bg-blue-100 border border-blue-300 dark:text-rm-blue dark:bg-rm-blue/10 dark:border-rm-blue/20 rounded-xl px-3 py-2"
+        >
           <Loader2 className="w-4 h-4 animate-spin shrink-0" />
           <span>Comprimiendo y subiendo fotos...</span>
         </div>
@@ -189,6 +206,7 @@ export default function OrderPhotosGallery({
           {photoPaths.map((path, index) => {
             const url = signedUrls[path];
             const isRemoving = removingPath === path;
+            const awaitingConfirm = confirmDeletePath === path;
 
             return (
               <div
@@ -199,8 +217,9 @@ export default function OrderPhotosGallery({
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(index)}
-                    className="w-full h-full block focus:outline-none"
-                    title="Ampliar foto"
+                    className="w-full h-full block"
+                    aria-label={`Ampliar foto ${index + 1}`}
+                    title={`Ampliar foto ${index + 1}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -208,7 +227,7 @@ export default function OrderPhotosGallery({
                       alt={`Foto de ingreso ${index + 1}`}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                    <span className="absolute bottom-1.5 left-1.5 p-1 rounded-lg bg-black/60 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="absolute bottom-1.5 left-1.5 p-1 rounded-lg bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity">
                       <ZoomIn className="w-3.5 h-3.5" />
                     </span>
                   </button>
@@ -217,7 +236,7 @@ export default function OrderPhotosGallery({
                     {loadingUrls ? (
                       <Loader2 className="w-5 h-5 animate-spin text-rm-text-muted" />
                     ) : (
-                      <span className="text-[11px] text-rm-text-muted px-2 text-center">Sin vista previa</span>
+                      <span className="text-xs text-rm-text-muted px-2 text-center">Sin vista previa</span>
                     )}
                   </div>
                 )}
@@ -225,12 +244,23 @@ export default function OrderPhotosGallery({
                 <button
                   type="button"
                   disabled={isRemoving || uploading}
-                  onClick={() => void handleRemove(path)}
-                  className="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-black/70 hover:bg-red-600 text-white transition-colors disabled:opacity-60"
-                  title="Eliminar foto"
+                  onClick={() => void handleDeleteTap(path)}
+                  aria-label={
+                    awaitingConfirm
+                      ? "Confirmar eliminación de foto"
+                      : `Eliminar foto ${index + 1}`
+                  }
+                  title={awaitingConfirm ? "Tocar de nuevo para confirmar" : "Eliminar foto"}
+                  className={`absolute top-1.5 right-1.5 rounded-lg text-white transition-colors disabled:opacity-60 ${
+                    awaitingConfirm
+                      ? "bg-red-600 px-2 py-1 text-xs font-bold shadow-md"
+                      : "p-1.5 bg-black/70 hover:bg-red-600"
+                  }`}
                 >
                   {isRemoving ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : awaitingConfirm ? (
+                    "¿Borrar?"
                   ) : (
                     <Trash2 className="w-3.5 h-3.5" />
                   )}
@@ -243,6 +273,9 @@ export default function OrderPhotosGallery({
 
       {lightboxIndex !== null && activePath && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Visor de fotos de la orden"
           className="fixed inset-0 z-[120] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4"
           onClick={() => setLightboxIndex(null)}
         >
@@ -250,7 +283,7 @@ export default function OrderPhotosGallery({
             className="w-full max-w-4xl flex items-center justify-between text-white mb-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <span className="text-sm font-semibold">
+            <span className="text-sm font-semibold text-white">
               Foto {lightboxIndex + 1} de {photoPaths.length}
             </span>
             <div className="flex items-center gap-2">
@@ -259,6 +292,7 @@ export default function OrderPhotosGallery({
                   href={activeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Abrir foto en nueva pestaña"
                   className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
                   title="Abrir en nueva pestaña"
                 >
@@ -268,8 +302,9 @@ export default function OrderPhotosGallery({
               <button
                 type="button"
                 onClick={() => setLightboxIndex(null)}
+                aria-label="Cerrar visor"
                 className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
-                title="Cerrar"
+                title="Cerrar visor"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -288,8 +323,9 @@ export default function OrderPhotosGallery({
                     (lightboxIndex - 1 + photoPaths.length) % photoPaths.length
                   )
                 }
+                aria-label="Foto anterior"
                 className="absolute left-2 z-10 p-2.5 rounded-full bg-black/70 hover:bg-black text-white transition-colors"
-                title="Anterior"
+                title="Foto anterior"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -303,15 +339,16 @@ export default function OrderPhotosGallery({
                 className="max-h-[78vh] max-w-full rounded-2xl object-contain shadow-2xl"
               />
             ) : (
-              <div className="p-12 text-rm-text-muted text-sm">Cargando imagen...</div>
+              <div className="p-12 text-white text-sm">Cargando imagen...</div>
             )}
 
             {photoPaths.length > 1 && (
               <button
                 type="button"
                 onClick={() => setLightboxIndex((lightboxIndex + 1) % photoPaths.length)}
+                aria-label="Foto siguiente"
                 className="absolute right-2 z-10 p-2.5 rounded-full bg-black/70 hover:bg-black text-white transition-colors"
-                title="Siguiente"
+                title="Foto siguiente"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>

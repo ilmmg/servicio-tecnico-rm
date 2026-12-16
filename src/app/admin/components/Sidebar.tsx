@@ -32,7 +32,10 @@ export default function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
         />
       )}
 
-      <aside className={`fixed left-0 top-0 h-screen z-50 flex flex-col transition-transform duration-300 ease-in-out w-64 ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+      <aside
+        aria-label="Menú lateral"
+        className={`fixed left-0 top-0 h-screen z-50 flex flex-col transition-transform duration-300 ease-in-out w-64 ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+      >
         <div className="absolute inset-0 liquid-glass rounded-none border-l-0 border-t-0 border-b-0" />
 
         <div className="relative z-10 flex flex-col h-full">
@@ -45,6 +48,8 @@ export default function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
             </div>
 
             <button
+              type="button"
+              aria-label="Cerrar menú"
               className="lg:hidden p-2 text-rm-text-muted hover:text-rm-blue rounded-lg hover:bg-white/5"
               onClick={() => setMobileOpen && setMobileOpen(false)}
             >
@@ -58,6 +63,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
               const Icon = item.icon;
               return (
                 <Link key={item.href} href={item.href}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setMobileOpen && setMobileOpen(false)}
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
                     isActive

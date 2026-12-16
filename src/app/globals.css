@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   color-scheme: dark;
@@ -19,7 +20,7 @@
   --color-rm-card: #22252e;
   --color-rm-border: #2e3240;
   --color-rm-text: #f5f5f4;
-  --color-rm-text-muted: #9ca3af;
+  --color-rm-text-muted: #a8b0bd;
 }
 
 /* ================================== */
@@ -31,7 +32,7 @@
   --color-rm-card: #ffffff;
   --color-rm-border: #d6d3d1;
   --color-rm-text: #1c1917;
-  --color-rm-text-muted: #78716c;
+  --color-rm-text-muted: #57534e;
 }
 
 body {
@@ -220,7 +221,7 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -0.04em; }
   color: white;
   transition: all 0.2s;
 }
-.admin-input::placeholder { color: #555; }
+.admin-input::placeholder { color: #8b93a5; }
 .admin-input:focus {
   outline: none;
   border-color: rgba(37,99,235,0.5);
@@ -229,10 +230,10 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -0.04em; }
 }
 :root.light .admin-input {
   background: rgba(0,0,0,0.02);
-  border: 1px solid rgba(0,0,0,0.12);
+  border: 1px solid rgba(0,0,0,0.14);
   color: var(--color-rm-text);
 }
-:root.light .admin-input::placeholder { color: #9CA3AF; }
+:root.light .admin-input::placeholder { color: #6b7280; }
 :root.light .admin-input:focus {
   border-color: rgba(37,99,235,0.5);
   box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
@@ -244,13 +245,52 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -0.04em; }
 /* ================================== */
 :root.light .bg-rm-black { background-color: var(--color-rm-black); }
 :root.light .text-white { color: var(--color-rm-text); }
+:root.light .btn-pill-blue,
+:root.light .btn-pill-blue .text-white,
+:root.light .bg-rm-blue.text-white,
+:root.light .bg-rm-blue .text-white,
+:root.light .bg-green-600.text-white,
+:root.light .bg-green-600 .text-white,
+:root.light .bg-red-600.text-white,
+:root.light .bg-red-600 .text-white,
+:root.light .bg-red-600\/80.text-white,
+:root.light .bg-red-600\/80 .text-white,
+:root.light .bg-black\/70.text-white,
+:root.light .bg-black\/70 .text-white,
+:root.light .bg-black\/90.text-white,
+:root.light .bg-black\/90 .text-white {
+  color: #ffffff;
+}
 :root.light .text-rm-text-muted { color: var(--color-rm-text-muted); }
 :root.light .bg-white\/5, :root.light .bg-white\/\[0\.02\] { background-color: rgba(0,0,0,0.03); }
-:root.light .border-white\/5 { border-color: rgba(0,0,0,0.06); }
-:root.light .border-white\/10 { border-color: rgba(0,0,0,0.1); }
+:root.light .border-white\/5 { border-color: rgba(0,0,0,0.08); }
+:root.light .border-white\/10 { border-color: rgba(0,0,0,0.12); }
 :root.light .bg-black\/20 { background-color: rgba(0,0,0,0.03); }
 :root.light .bg-black\/40 { background-color: rgba(0,0,0,0.06); }
 :root.light .bg-black\/60 { background-color: rgba(0,0,0,0.4); }
+
+/* === ACCESSIBLE KEYBOARD FOCUS === */
+:focus-visible {
+  outline: 2px solid var(--color-rm-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
 
 /* === HIDE NUMBER SPINNERS === */
 input[type="number"]::-webkit-inner-spin-button,

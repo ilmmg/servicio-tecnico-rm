@@ -99,7 +99,7 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
           <div className="lg:hidden flex items-center gap-3.5 mb-6 pb-5 border-b border-white/10">
             <Image src="/images/logo-rm.png" alt="RM Logo" width={140} height={44} className="object-contain h-10 w-auto shrink-0" />
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-rm-text-muted font-bold">Acceso privado</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-rm-text-muted font-bold">Acceso privado</p>
               <h1 className="text-xl font-black text-white tracking-tight">Ingreso al panel</h1>
             </div>
           </div>
@@ -138,7 +138,11 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
             </div>
 
             {message ? (
-              <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="rounded-2xl border border-amber-300 bg-amber-100 px-4 py-3 text-sm font-medium text-amber-950 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200"
+              >
                 {message}
               </div>
             ) : null}

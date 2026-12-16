@@ -103,21 +103,21 @@ export const ESTADO_ORDEN_LABELS: Record<string, string> = {
 };
 
 export const ESTADO_PRODUCTO_COLORS: Record<string, string> = {
-  nuevo: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  reparado: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  en_reparacion: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-  para_repuesto: 'bg-red-500/20 text-red-400 border-red-500/30',
+  nuevo: 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/35',
+  reparado: 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/35',
+  en_reparacion: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/35',
+  para_repuesto: 'bg-red-100 text-red-900 border-red-300 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/35',
 };
 
 export const ESTADO_ORDEN_COLORS: Record<string, string> = {
-  recibido: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
-  en_diagnostico: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-  presupuestado: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
-  aprobado: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30',
-  en_reparacion: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-  listo: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  entregado: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  rechazado: 'bg-red-500/20 text-red-400 border-red-500/30',
+  recibido: 'bg-slate-200/80 text-slate-800 border-slate-300 dark:bg-slate-500/20 dark:text-slate-200 dark:border-slate-500/35',
+  en_diagnostico: 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/35',
+  presupuestado: 'bg-cyan-100 text-cyan-900 border-cyan-300 dark:bg-cyan-500/20 dark:text-cyan-300 dark:border-cyan-500/35',
+  aprobado: 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-500/20 dark:text-indigo-300 dark:border-indigo-500/35',
+  en_reparacion: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/35',
+  listo: 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/35',
+  entregado: 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/35',
+  rechazado: 'bg-red-100 text-red-900 border-red-300 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/35',
 };
 
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
