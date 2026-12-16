@@ -3,8 +3,6 @@
 import { useState } from "react";
 import {
   Search,
-  Snowflake,
-  ClipboardList,
   AlertCircle,
   ArrowLeft,
   ExternalLink,
@@ -22,6 +20,8 @@ import {
 } from "@/lib/utils";
 import type { PublicOrdenResult } from "@/lib/types";
 import Link from "next/link";
+import Image from "next/image";
+import ThemeToggleButton from "@/components/ThemeToggleButton";
 
 export default function PublicWorkStatus() {
   const supabase = createClient();
@@ -85,20 +85,32 @@ export default function PublicWorkStatus() {
 
   return (
     <div className="min-h-screen bg-rm-black text-rm-text p-4 sm:p-6">
-      <div className="max-w-2xl mx-auto space-y-8 pt-6 sm:pt-10 pb-16">
-        <div className="text-center space-y-3 sm:space-y-4">
+      <div className="max-w-2xl mx-auto space-y-6 sm:space-y-8 pt-4 sm:pt-6 pb-16">
+        <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-rm-text-muted hover:text-rm-text transition-colors mb-2"
+            className="inline-flex items-center gap-2 text-sm text-rm-text-muted hover:text-rm-text transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Volver al inicio
           </Link>
-          <div className="flex justify-center mb-3">
-            <div className="p-3 bg-rm-blue/20 rounded-2xl border border-rm-blue/20">
-              <Snowflake className="w-8 h-8 text-rm-blue" />
-            </div>
+          <div className="flex items-center gap-1.5">
+            <Link href="/" className="flex items-center">
+              <Image
+                src="/images/logo-rm.png"
+                alt="RM Servicio Técnico"
+                width={120}
+                height={32}
+                className="object-contain h-8 w-auto"
+              />
+            </Link>
+            <ThemeToggleButton className="p-2 rounded-lg text-rm-text-muted hover:text-rm-blue transition-colors" />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">Seguimiento de Reparación</h1>
+        </div>
+
+        <div className="text-center space-y-2.5 sm:space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Seguimiento de Reparación
+          </h1>
           <p className="text-sm sm:text-base text-rm-text-muted">
             Pegá el código de seguimiento que te enviamos por WhatsApp para ver el estado actual de tu equipo.
           </p>
@@ -107,7 +119,7 @@ export default function PublicWorkStatus() {
         <div className="space-y-2">
           <form
             onSubmit={handleSearch}
-            className="liquid-glass p-2 rounded-2xl flex flex-col sm:flex-row gap-2 border border-white/5 shadow-2xl focus-within:ring-2 focus-within:ring-rm-blue"
+            className="bg-rm-card p-2 rounded-2xl flex flex-col sm:flex-row gap-2 border border-rm-border shadow-sm focus-within:ring-2 focus-within:ring-rm-blue"
           >
             <div className="relative flex-1 flex items-center">
               <label htmlFor="tracking-code" className="sr-only">
@@ -125,7 +137,7 @@ export default function PublicWorkStatus() {
               <button
                 type="button"
                 onClick={() => void handlePaste()}
-                className="absolute right-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-rm-text-muted hover:text-white transition-colors"
+                className="absolute right-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rm-surface border border-rm-border hover:border-rm-text-muted text-rm-text-muted hover:text-white transition-colors"
               >
                 Pegar
               </button>
@@ -133,7 +145,7 @@ export default function PublicWorkStatus() {
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[48px] w-full sm:w-auto bg-rm-blue disabled:opacity-50 hover:bg-rm-blue/80 text-white font-bold px-6 sm:px-8 rounded-xl transition-all shadow-lg shadow-rm-blue/20 active:scale-95"
+              className="min-h-[48px] w-full sm:w-auto bg-rm-blue disabled:opacity-50 hover:bg-rm-blue-dark text-white font-bold px-6 sm:px-8 rounded-xl transition-colors active:scale-[0.98]"
             >
               {loading ? "Buscando..." : "Buscar"}
             </button>
@@ -148,7 +160,7 @@ export default function PublicWorkStatus() {
 
         <div aria-live="polite">
           {hasSearched && !loading && !orden && (
-            <div className="liquid-glass p-8 rounded-2xl text-center border border-red-500/20 space-y-2">
+            <div className="liquid-glass p-8 rounded-2xl text-center space-y-2">
               <AlertCircle className="w-12 h-12 text-red-600 dark:text-red-400 mx-auto mb-2" />
               <h2 className="text-xl font-bold text-white">
                 {invalidFormat ? "Formato de código inválido" : "No encontramos esa orden"}
@@ -164,16 +176,13 @@ export default function PublicWorkStatus() {
 
         {orden && (
           <div className="space-y-6">
-            <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/5 relative overflow-hidden space-y-5">
-              <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-                <ClipboardList className="w-32 h-32" />
-              </div>
-              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="liquid-glass rounded-2xl p-6 sm:p-8 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs font-bold text-rm-blue uppercase tracking-widest bg-rm-blue/10 px-3 py-1 rounded-full border border-rm-blue/20">
+                  <span className="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-300 dark:bg-rm-blue/15 dark:text-blue-300 dark:border-rm-blue/30">
                     {orden.numero_orden ? `Orden #${orden.numero_orden}` : `Orden ${orden.id.slice(0, 8)}`}
                   </span>
-                  <h2 className="text-3xl font-black mt-2 text-white">{orden.equipo}</h2>
+                  <h2 className="text-3xl font-extrabold mt-2 text-white">{orden.equipo}</h2>
                   {(orden.marca || orden.modelo) && (
                     <p className="text-rm-text-muted font-medium">
                       {[orden.marca, orden.modelo].filter(Boolean).join(" ")}
@@ -184,7 +193,7 @@ export default function PublicWorkStatus() {
                   <p className="text-xs text-rm-text-muted uppercase font-bold mb-1">Estado actual</p>
                   <span
                     className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold border ${
-                      ESTADO_ORDEN_COLORS[orden.estado] || "bg-white/5 text-rm-text-muted border-white/10"
+                      ESTADO_ORDEN_COLORS[orden.estado] || "bg-rm-surface text-rm-text-muted border-rm-border"
                     }`}
                   >
                     {ESTADO_ORDEN_LABELS[orden.estado] || orden.estado}
@@ -193,7 +202,7 @@ export default function PublicWorkStatus() {
               </div>
 
               {(orden.diagnostico || (orden.presupuesto ?? 0) > 0) && (
-                <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-rm-border">
                   {orden.diagnostico ? (
                     <div>
                       <p className="text-xs text-rm-text-muted uppercase font-bold mb-1">Diagnóstico</p>
@@ -203,7 +212,7 @@ export default function PublicWorkStatus() {
                   {orden.presupuesto && orden.presupuesto > 0 ? (
                     <div>
                       <p className="text-xs text-rm-text-muted uppercase font-bold mb-1">Presupuesto</p>
-                      <p className="text-lg font-black font-mono text-white">
+                      <p className="text-lg font-extrabold font-mono text-white">
                         {formatCurrency(orden.presupuesto)}
                       </p>
                     </div>
@@ -211,7 +220,7 @@ export default function PublicWorkStatus() {
                 </div>
               )}
 
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/5 text-xs text-rm-text-muted">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-rm-border text-xs text-rm-text-muted">
                 <div className="flex flex-wrap gap-4">
                   {orden.fecha_ingreso ? (
                     <span className="inline-flex items-center gap-1.5">
@@ -236,7 +245,7 @@ export default function PublicWorkStatus() {
             </div>
 
             {historial.length > 0 && (
-              <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/5">
+              <div className="liquid-glass rounded-2xl p-6 sm:p-8">
                 <h3 className="text-sm font-bold text-rm-text-muted uppercase tracking-wider mb-4">Historial</h3>
                 <div className="space-y-1">
                   {historial.map((h, i) => (
@@ -244,16 +253,16 @@ export default function PublicWorkStatus() {
                       <div className="flex flex-col items-center">
                         <div
                           className={`w-2.5 h-2.5 rounded-full shrink-0 mt-1.5 ${
-                            i === historial.length - 1 ? "bg-rm-blue" : "bg-white/20"
+                            i === historial.length - 1 ? "bg-rm-blue" : "bg-rm-border"
                           }`}
                         />
-                        {i < historial.length - 1 && <div className="w-px flex-1 bg-white/10 my-1" />}
+                        {i < historial.length - 1 && <div className="w-px flex-1 bg-rm-border my-1" />}
                       </div>
                       <div className="pb-3 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${
-                              ESTADO_ORDEN_COLORS[h.estado_nuevo] || "bg-white/5 text-rm-text-muted border-white/10"
+                              ESTADO_ORDEN_COLORS[h.estado_nuevo] || "bg-rm-surface text-rm-text-muted border-rm-border"
                             }`}
                           >
                             {ESTADO_ORDEN_LABELS[h.estado_nuevo] || h.estado_nuevo}

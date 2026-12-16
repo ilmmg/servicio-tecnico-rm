@@ -112,7 +112,7 @@ export default function Home() {
       {/* ============================== */}
       <nav
         aria-label="Navegación principal"
-        className="fixed top-0 left-0 right-0 z-50 bg-rm-black/80 backdrop-blur-md border-b border-rm-border/50"
+        className="fixed top-0 left-0 right-0 z-50 bg-rm-surface/95 backdrop-blur-md border-b border-rm-border"
       >
         <div className="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center">
@@ -158,7 +158,7 @@ export default function Home() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="sm:hidden border-t border-rm-border/50 bg-rm-black/95 backdrop-blur-md px-6 py-4 space-y-2">
+          <div className="sm:hidden border-t border-rm-border bg-rm-surface px-6 py-4 space-y-2">
             <a
               href="#servicios"
               onClick={() => setMobileMenuOpen(false)}
@@ -195,15 +195,12 @@ export default function Home() {
       {/* HERO — v2.0 */}
       {/* ============================== */}
       <main id="main-content">
-      <section className="relative pt-24 pb-14 sm:pt-40 sm:pb-24 px-5 sm:px-6 overflow-hidden">
-        {/* Glow animado */}
-        <div className="hero-glow" />
-
-        <div className="relative z-10 max-w-3xl mx-auto text-center">
+      <section className="pt-24 pb-14 sm:pt-36 sm:pb-24 px-5 sm:px-6">
+        <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] mb-5 sm:mb-6 landing-fade-in">
             Tu equipo se rompió.
             <br />
-            <span className="text-gradient-blue">Nosotros lo arreglamos.</span>
+            <span className="text-rm-blue">Nosotros lo arreglamos.</span>
           </h1>
 
           <p className="text-base sm:text-lg text-rm-text-muted max-w-xl mx-auto mb-6 sm:mb-8 leading-relaxed landing-fade-in landing-delay-1">
@@ -233,14 +230,14 @@ export default function Home() {
               href={waUrl("Hola RM Servicio Técnico, necesito coordinar una revisión para mi equipo.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto min-h-[48px] flex items-center justify-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-base active:scale-95"
+              className="w-full sm:w-auto min-h-[48px] flex items-center justify-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-7 py-3.5 rounded-xl transition-colors text-base active:scale-[0.98]"
             >
               <MessageCircle className="w-5 h-5" />
               Escribinos por WhatsApp
             </a>
             <a
               href="tel:+5491149723221"
-              className="w-full sm:w-auto min-h-[48px] flex items-center justify-center gap-2 btn-pill-outline px-7 py-3.5 text-base active:scale-95"
+              className="w-full sm:w-auto min-h-[48px] flex items-center justify-center gap-2 btn-pill-outline px-7 py-3.5 text-base"
             >
               <Phone className="w-4 h-4" />
               11 4972-3221
@@ -348,7 +345,7 @@ export default function Home() {
                     </p>
 
                     {/* Highlight tag */}
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rm-blue/8 border border-rm-blue/15 text-xs font-semibold text-rm-blue">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-300 dark:bg-rm-blue/15 dark:text-blue-300 dark:border-rm-blue/30 text-xs font-semibold">
                       {step.highlight}
                     </span>
                   </div>
@@ -368,10 +365,10 @@ export default function Home() {
         ref={setRef(2)}
       >
         <div className="max-w-2xl mx-auto">
-          <div className="liquid-glass rounded-2xl px-5 py-8 sm:px-12 sm:py-14">
+          <div className="liquid-glass rounded-2xl px-5 py-8 sm:px-12 sm:py-12">
             <div className="text-center mb-10">
-              <span className="inline-block px-4 py-1.5 promo-badge rounded-full text-orange-700 dark:text-orange-400 text-xs font-bold mb-5">
-                🏷️ 10% OFF abonando en efectivo
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 text-xs font-bold mb-4">
+                10% OFF abonando en efectivo
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
                 ¿Listo para reparar?
@@ -381,12 +378,12 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mb-10">
               <a
                 href="tel:+5491149723221"
-                className="liquid-glass-subtle rounded-xl p-5 text-center hover:border-rm-blue/30 transition-colors group"
+                className="liquid-glass-subtle rounded-xl p-5 text-center hover:border-rm-blue transition-colors group"
               >
-                <div className="w-10 h-10 bg-rm-blue/10 border border-rm-blue/20 rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:bg-rm-blue/15 transition-colors">
+                <div className="w-10 h-10 bg-rm-card border border-rm-border rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:border-rm-blue transition-colors">
                   <Phone className="w-4 h-4 text-rm-blue" />
                 </div>
                 <p className="text-sm font-bold mb-0.5">Teléfono</p>
@@ -397,9 +394,9 @@ export default function Home() {
                 href="https://www.google.com/maps/dir/?api=1&destination=Ruiz+de+los+Llanos+3132,+Gregorio+de+Laferrere"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="liquid-glass-subtle rounded-xl p-5 text-center hover:border-rm-blue/30 transition-colors group"
+                className="liquid-glass-subtle rounded-xl p-5 text-center hover:border-rm-blue transition-colors group"
               >
-                <div className="w-10 h-10 bg-rm-blue/10 border border-rm-blue/20 rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:bg-rm-blue/15 transition-colors">
+                <div className="w-10 h-10 bg-rm-card border border-rm-border rounded-lg flex items-center justify-center mx-auto mb-3 group-hover:border-rm-blue transition-colors">
                   <MapPin className="w-4 h-4 text-rm-blue" />
                 </div>
                 <p className="text-sm font-bold mb-0.5">Dirección</p>
@@ -407,7 +404,7 @@ export default function Home() {
               </a>
 
               <div className="liquid-glass-subtle rounded-xl p-5 text-center">
-                <div className="w-10 h-10 bg-rm-blue/10 border border-rm-blue/20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                <div className="w-10 h-10 bg-rm-card border border-rm-border rounded-lg flex items-center justify-center mx-auto mb-3">
                   <Clock className="w-4 h-4 text-rm-blue" />
                 </div>
                 <p className="text-sm font-bold mb-0.5">Horario</p>
@@ -421,7 +418,7 @@ export default function Home() {
                 href={waUrl("Hola RM Servicio Técnico, quiero solicitar un turno o presupuesto.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-base active:scale-95"
+                className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-xl transition-colors text-base active:scale-[0.98]"
               >
                 <MessageCircle className="w-5 h-5" />
                 Escribinos por WhatsApp
@@ -436,13 +433,13 @@ export default function Home() {
       {/* FOOTER */}
       {/* ============================== */}
       <footer className="px-6 pb-8 mt-10">
-        <div className="max-w-3xl mx-auto flex flex-col items-center gap-6 pt-8 border-t border-rm-border/50 text-rm-text-muted">
+        <div className="max-w-3xl mx-auto flex flex-col items-center gap-6 pt-8 border-t border-rm-border text-rm-text-muted">
           <div className="flex items-center justify-center gap-4 sm:gap-6 w-full">
             <a 
               href="https://www.facebook.com/serviotecnicoRM" 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rm-card border border-rm-border hover:border-blue-500 hover:text-blue-400 transition-all font-bold text-sm shadow-sm"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rm-card border border-rm-border hover:border-rm-blue hover:text-rm-blue transition-colors font-bold text-sm"
             >
               Facebook
             </a>
@@ -450,7 +447,7 @@ export default function Home() {
               href="https://www.instagram.com/serviciotecnicorm_/" 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rm-card border border-rm-border hover:border-pink-500 hover:text-pink-400 transition-all font-bold text-sm shadow-sm"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rm-card border border-rm-border hover:border-pink-600 hover:text-pink-700 dark:hover:text-pink-400 transition-colors font-bold text-sm"
             >
               Instagram
             </a>
@@ -471,7 +468,7 @@ export default function Home() {
         href={waUrl("Hola RM Servicio Técnico, tengo una consulta.")}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-50 p-3.5 bg-green-600 hover:bg-green-700 text-white rounded-full shadow-lg shadow-green-600/20 hover:shadow-xl hover:shadow-green-600/30 hover:scale-105 transition-all"
+        className="fixed bottom-6 right-6 z-50 p-3.5 bg-green-600 hover:bg-green-700 text-white rounded-full shadow-lg active:scale-95 transition-colors"
         aria-label="Contactar por WhatsApp"
       >
         <MessageCircle className="w-5 h-5" />
