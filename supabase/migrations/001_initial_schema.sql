@@ -78,12 +78,12 @@ CREATE TABLE IF NOT EXISTS settings (
 
 -- Trigger para auto-update de updated_at
 CREATE OR REPLACE FUNCTION update_updated_at()
-RETURNS TRIGGER AS $$$$
+RETURNS TRIGGER AS $$
 BEGIN
   NEW.updated_at = now();
   RETURN NEW;
 END;
-$$$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE TRIGGER productos_updated_at
   BEFORE UPDATE ON productos

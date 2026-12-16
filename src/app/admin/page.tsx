@@ -5,7 +5,7 @@ import { Package, ClipboardList, DollarSign, AlertTriangle, TrendingUp, CheckCir
 import { useInventory } from "@/lib/hooks/useInventory";
 import { useOrders } from "@/lib/hooks/useOrders";
 import { useSales } from "@/lib/hooks/useSales";
-import { formatCurrency, ESTADO_ORDEN_LABELS } from "@/lib/utils";
+import { formatCurrency, ESTADO_ORDEN_LABELS, ESTADO_ORDEN_COLORS } from "@/lib/utils";
 import StatsCard from "./components/StatsCard";
 import Link from "next/link";
 
@@ -82,12 +82,9 @@ export default function AdminDashboard() {
                   <p className="text-xs sm:text-sm text-rm-text-muted truncate">{orden.equipo} {orden.marca}</p>
                 </div>
                 <span className={`px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-bold border whitespace-nowrap shrink-0 ${
-                  orden.estado === "listo" ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/20" :
-                  orden.estado === "en_reparacion" ? "bg-amber-500/15 text-amber-400 border-amber-500/20" :
-                  orden.estado === "entregado" ? "bg-rm-blue/15 text-rm-blue border-rm-blue/20" :
-                  "bg-white/5 text-rm-text-muted border-white/10"
+                  ESTADO_ORDEN_COLORS[orden.estado] || "bg-white/5 text-rm-text-muted border-white/10"
                 }`}>
-                  {ESTADO_ORDEN_LABELS[orden.estado]}
+                  {ESTADO_ORDEN_LABELS[orden.estado] || orden.estado}
                 </span>
               </Link>
             ))}

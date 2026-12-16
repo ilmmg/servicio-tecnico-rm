@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   MessageCircle,
   Phone,
   MapPin,
-  Settings,
   Shield,
   Clock,
   Search,
@@ -15,6 +14,8 @@ import {
   WashingMachine,
   Refrigerator,
   Microwave,
+  Menu,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -90,8 +91,12 @@ function useSectionReveal() {
 /* ============================== */
 /* COMPONENT                      */
 /* ============================== */
+const WA_BASE = "https://wa.me/5491149723221";
+const waUrl = (msg: string) => `${WA_BASE}?text=${encodeURIComponent(msg)}`;
+
 export default function Home() {
   const setRef = useSectionReveal();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-rm-black text-rm-text transition-colors">
@@ -124,16 +129,57 @@ export default function Home() {
             >
               Contacto
             </a>
-            <ThemeToggleButton className="p-2.5 rounded-lg text-rm-text-muted hover:text-rm-blue transition-colors" />
             <Link
-              href="/admin"
-              className="p-2.5 rounded-lg text-rm-text-muted hover:text-rm-text transition-colors"
-              title="Admin"
+              href="/work"
+              className="hidden sm:block px-3 py-2 text-sm font-medium text-rm-blue hover:text-rm-text rounded-lg transition-colors"
             >
-              <Settings className="w-4 h-4" />
+              Seguir reparación
             </Link>
+            <ThemeToggleButton className="p-2.5 rounded-lg text-rm-text-muted hover:text-rm-blue transition-colors" />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="sm:hidden p-2.5 rounded-lg text-rm-text-muted hover:text-rm-text transition-colors"
+              aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+
+        {mobileMenuOpen && (
+          <div className="sm:hidden border-t border-rm-border/50 bg-rm-black/95 backdrop-blur-md px-6 py-4 space-y-2">
+            <a
+              href="#servicios"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 text-sm font-medium text-rm-text-muted hover:text-rm-text rounded-lg transition-colors"
+            >
+              Servicios
+            </a>
+            <a
+              href="#como-funciona"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 text-sm font-medium text-rm-text-muted hover:text-rm-text rounded-lg transition-colors"
+            >
+              Proceso
+            </a>
+            <a
+              href="#contacto"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 text-sm font-medium text-rm-text-muted hover:text-rm-text rounded-lg transition-colors"
+            >
+              Contacto
+            </a>
+            <Link
+              href="/work"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 text-sm font-semibold text-rm-blue hover:text-rm-text rounded-lg transition-colors"
+            >
+              Seguir reparación
+            </Link>
+          </div>
+        )}
       </nav>
 
       {/* ============================== */}
@@ -174,7 +220,9 @@ export default function Home() {
           {/* CTA principal */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 landing-fade-in landing-delay-3">
             <a
-              href="https://wa.me/5491149723221"
+              href={waUrl("Hola RM Servicio Técnico, necesito coordinar una revisión para mi equipo.")}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-base"
             >
               <MessageCircle className="w-5 h-5" />
@@ -226,7 +274,9 @@ export default function Home() {
           <p className="text-center text-sm text-rm-text-muted mt-8">
             ¿Tu equipo no está en la lista?{" "}
             <a
-              href="https://wa.me/5491149723221"
+              href={waUrl("Hola RM Servicio Técnico, quiero consultar si reparan un equipo que no está en la lista.")}
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-rm-blue hover:underline font-medium"
             >
               Consultanos →
@@ -352,7 +402,9 @@ export default function Home() {
             {/* CTA final de cierre */}
             <div className="text-center">
               <a
-                href="https://wa.me/5491149723221"
+                href={waUrl("Hola RM Servicio Técnico, quiero solicitar un turno o presupuesto.")}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-base"
               >
                 <MessageCircle className="w-5 h-5" />
@@ -386,7 +438,12 @@ export default function Home() {
               Instagram
             </a>
           </div>
-          <span className="text-xs">© {new Date().getFullYear()} Todos los derechos reservados.</span>
+          <div className="flex items-center gap-4 text-xs">
+            <span>© {new Date().getFullYear()} Todos los derechos reservados.</span>
+            <Link href="/admin" className="opacity-60 hover:opacity-100 hover:text-rm-text transition-opacity">
+              Acceso interno
+            </Link>
+          </div>
         </div>
       </footer>
 
@@ -394,7 +451,7 @@ export default function Home() {
       {/* FLOATING WHATSAPP */}
       {/* ============================== */}
       <a
-        href="https://wa.me/5491149723221"
+        href={waUrl("Hola RM Servicio Técnico, tengo una consulta.")}
         target="_blank"
         rel="noopener noreferrer"
         className="fixed bottom-6 right-6 z-50 p-3.5 bg-green-600 hover:bg-green-700 text-white rounded-full shadow-lg shadow-green-600/20 hover:shadow-xl hover:shadow-green-600/30 hover:scale-105 transition-all"

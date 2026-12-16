@@ -36,7 +36,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const role = user?.user_metadata?.role;
+  const role = user?.app_metadata?.role;
   const isAdmin = role === "admin";
   const pathname = request.nextUrl.pathname;
   const isLoginRoute = pathname.startsWith("/login");

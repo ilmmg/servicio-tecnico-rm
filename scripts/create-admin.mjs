@@ -61,10 +61,10 @@ const { data, error } = await supabase.auth.admin.createUser({
   email,
   password,
   email_confirm: true,
-  user_metadata: {
+  app_metadata: {
     role: "admin",
-    ...(name ? { full_name: name } : {}),
   },
+  ...(name ? { user_metadata: { full_name: name } } : {}),
 });
 
 if (error) {
@@ -75,5 +75,5 @@ if (error) {
 console.log("Usuario admin creado:");
 console.log("  ID:", data.user.id);
 console.log("  Email:", data.user.email);
-console.log("  role:", data.user.user_metadata?.role);
+console.log("  role:", data.user.app_metadata?.role);
 console.log("\nPodés iniciar sesión en /login con esas credenciales.");

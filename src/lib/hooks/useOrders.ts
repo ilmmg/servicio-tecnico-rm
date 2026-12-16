@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { OrdenTrabajo, HistorialEntry, EstadoOrden, DashboardStats } from "@/lib/types";
+import type { OrdenTrabajo, HistorialEntry, EstadoOrden, ModalidadServicio, DashboardStats } from "@/lib/types";
+import { normalizeArgentinaPhone } from "@/lib/utils";
 import { toast } from "sonner";
 
 
@@ -10,16 +11,24 @@ import { toast } from "sonner";
 function mapOrdenFromDB(row: Record<string, unknown>, historial: HistorialEntry[] = []): OrdenTrabajo {
   return {
     id: row.id as string,
+    numeroOrden: (row.numero_orden as number) || undefined,
+    publicToken: (row.public_token as string) || undefined,
+    modalidad: ((row.modalidad as ModalidadServicio) || "taller"),
     clienteNombre: row.cliente_nombre as string,
     clienteTelefono: row.cliente_telefono as string,
+    clienteTelefonoNorm: (row.cliente_telefono_norm as string) || normalizeArgentinaPhone((row.cliente_telefono as string) || ""),
+    clienteDireccion: (row.cliente_direccion as string) || "",
     equipo: row.equipo as string,
     marca: (row.marca as string) || "",
     modelo: (row.modelo as string) || "",
+    accesorios: (row.accesorios as string) || "",
+    fotosUrls: Array.isArray(row.fotos_urls) ? (row.fotos_urls as string[]) : [],
     problemaReportado: row.problema_reportado as string,
     diagnostico: (row.diagnostico as string) || "",
     estado: row.estado as EstadoOrden,
     fechaIngreso: row.fecha_ingreso as string,
     fechaEstimada: (row.fecha_estimada as string) || "",
+    garantiaHasta: (row.garantia_hasta as string) || "",
     presupuesto: (row.presupuesto as number) || 0,
     historial,
     createdAt: row.created_at as string,
@@ -39,16 +48,24 @@ function mapHistorialFromDB(row: Record<string, unknown>): HistorialEntry {
 
 function mapOrdenToDB(data: Partial<OrdenTrabajo>): Record<string, unknown> {
   const map: Record<string, unknown> = {};
+  if (data.modalidad !== undefined) map.modalidad = data.modalidad;
   if (data.clienteNombre !== undefined) map.cliente_nombre = data.clienteNombre;
-  if (data.clienteTelefono !== undefined) map.cliente_telefono = data.clienteTelefono;
+  if (data.clienteTelefono !== undefined) {
+    map.cliente_telefono = data.clienteTelefono;
+    map.cliente_telefono_norm = normalizeArgentinaPhone(data.clienteTelefono);
+  }
+  if (data.clienteDireccion !== undefined) map.cliente_direccion = data.clienteDireccion;
   if (data.equipo !== undefined) map.equipo = data.equipo;
   if (data.marca !== undefined) map.marca = data.marca;
   if (data.modelo !== undefined) map.modelo = data.modelo;
+  if (data.accesorios !== undefined) map.accesorios = data.accesorios;
+  if (data.fotosUrls !== undefined) map.fotos_urls = data.fotosUrls;
   if (data.problemaReportado !== undefined) map.problema_reportado = data.problemaReportado;
   if (data.diagnostico !== undefined) map.diagnostico = data.diagnostico;
   if (data.estado !== undefined) map.estado = data.estado;
   if (data.fechaIngreso !== undefined) map.fecha_ingreso = data.fechaIngreso;
   if (data.fechaEstimada !== undefined) map.fecha_estimada = data.fechaEstimada || null;
+  if (data.garantiaHasta !== undefined) map.garantia_hasta = data.garantiaHasta || null;
   if (data.presupuesto !== undefined) map.presupuesto = data.presupuesto;
   return map;
 }
@@ -96,7 +113,7 @@ export function useOrders() {
   }, [supabase]);
 
   const addOrden = useCallback(
-    async (data: Omit<OrdenTrabajo, "id" | "historial" | "createdAt" | "updatedAt">) => {
+    async (data: Omit<OrdenTrabajo, "id" | "numeroOrden" | "publicToken" | "clienteTelefonoNorm" | "fotosUrls" | "historial" | "createdAt" | "updatedAt">) => {
       const dbData = mapOrdenToDB(data);
       const { data: inserted, error } = await supabase
         .from("ordenes")
@@ -145,10 +162,16 @@ export function useOrders() {
       }
 
       toast.success("Orden actualizada");
+      const normalizedTel = data.clienteTelefono !== undefined ? normalizeArgentinaPhone(data.clienteTelefono) : undefined;
       setOrdenes((prev) =>
         prev.map((o) =>
           o.id === id
-            ? { ...o, ...data, updatedAt: new Date().toISOString() }
+            ? {
+                ...o,
+                ...data,
+                ...(normalizedTel !== undefined ? { clienteTelefonoNorm: normalizedTel } : {}),
+                updatedAt: new Date().toISOString(),
+              }
             : o
         )
       );
@@ -218,9 +241,24 @@ export function useOrders() {
     setOrdenes((prev) => prev.filter((o) => o.id !== id));
   }, [supabase]);
 
+  const logManualNotification = useCallback(
+    async (ordenId: string, estado: EstadoOrden) => {
+      try {
+        await supabase.from("notification_logs").insert({
+          orden_id: ordenId,
+          estado_enviado: estado,
+          canal: "wa_manual",
+        });
+      } catch {
+        // Best-effort non-blocking log
+      }
+    },
+    [supabase]
+  );
+
   const getStats = useCallback((): Partial<DashboardStats> => {
     const today = new Date().toDateString();
-    const activas = ordenes.filter((o) => o.estado !== "entregado").length;
+    const activas = ordenes.filter((o) => o.estado !== "entregado" && o.estado !== "rechazado").length;
     const completadasHoy = ordenes.filter(
       (o) =>
         o.estado === "entregado" &&
@@ -229,5 +267,5 @@ export function useOrders() {
     return { ordenesActivas: activas, ordenesCompletadasHoy: completadasHoy };
   }, [ordenes]);
 
-  return { ordenes, loaded, addOrden, updateOrden, changeEstado, deleteOrden, getStats };
+  return { ordenes, loaded, addOrden, updateOrden, changeEstado, deleteOrden, logManualNotification, getStats };
 }

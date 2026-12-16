@@ -1,19 +1,27 @@
 ﻿"use client";
 
 import { useState } from "react";
-import { Search, Snowflake, ClipboardList, AlertCircle, ArrowLeft } from "lucide-react";
+import {
+  Search,
+  Snowflake,
+  ClipboardList,
+  AlertCircle,
+  ArrowLeft,
+  ExternalLink,
+  Calendar,
+  ShieldCheck,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { ESTADO_ORDEN_LABELS, ESTADO_ORDEN_COLORS } from "@/lib/utils";
-import type { EstadoOrden } from "@/lib/types";
+import {
+  ESTADO_ORDEN_LABELS,
+  ESTADO_ORDEN_COLORS,
+  formatCurrency,
+  formatDate,
+  formatDateTime,
+  isValidUuid,
+} from "@/lib/utils";
+import type { PublicOrdenResult } from "@/lib/types";
 import Link from "next/link";
-
-type PublicOrdenResult = {
-  id: string;
-  equipo: string;
-  marca: string;
-  modelo: string;
-  estado: EstadoOrden;
-};
 
 export default function PublicWorkStatus() {
   const supabase = createClient();
@@ -21,88 +29,204 @@ export default function PublicWorkStatus() {
   const [searchId, setSearchId] = useState("");
   const [result, setResult] = useState<PublicOrdenResult | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [invalidFormat, setInvalidFormat] = useState(false);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchId) return;
-    
+    const trimmed = searchId.trim();
+    if (!trimmed) return;
+
     setHasSearched(true);
-    setLoading(true);
     setResult(null);
-    
+
+    if (!isValidUuid(trimmed)) {
+      setInvalidFormat(true);
+      return;
+    }
+
+    setInvalidFormat(false);
+    setLoading(true);
+
     try {
-      const { data, error } = await supabase.rpc('get_order_by_id_public', { order_id: searchId.trim() });
-      if (error) {
-        console.error(error);
+      const { data, error } = await supabase.rpc("get_order_by_token_public", {
+        p_token: trimmed,
+      });
+      if (error || !data) {
         setResult(null);
-      } else if (data) {
-        setResult(data.orden);
+      } else {
+        setResult(data as PublicOrdenResult);
       }
     } catch {
       setResult(null);
     }
-    
+
     setLoading(false);
   };
 
+  const orden = result?.orden;
+  const historial = result?.historial || [];
+  const trackingSlug = orden?.public_token || orden?.id;
 
   return (
     <div className="min-h-screen bg-rm-black text-white p-6">
-      <div className="max-w-2xl mx-auto space-y-12 pt-12">
+      <div className="max-w-2xl mx-auto space-y-10 pt-10 pb-16">
         <div className="text-center space-y-4">
-          <Link href="/" className="inline-flex items-center gap-2 text-rm-text-muted hover:text-white transition-colors mb-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-rm-text-muted hover:text-white transition-colors mb-4"
+          >
             <ArrowLeft className="w-4 h-4" /> Volver al inicio
           </Link>
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-center mb-4">
             <div className="p-3 bg-rm-blue/20 rounded-2xl border border-rm-blue/20">
               <Snowflake className="w-8 h-8 text-rm-blue" />
             </div>
           </div>
-          <h1 className="text-4xl font-black tracking-tight">Seguimiento de Reparacion</h1>
-          <p className="text-rm-text-muted">Ingresa el numero de tu orden para conocer el estado actual.</p>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Seguimiento de Reparación</h1>
+          <p className="text-rm-text-muted">
+            Pegá el código de seguimiento que te enviamos por WhatsApp para ver el estado actual de tu equipo.
+          </p>
         </div>
 
         <form onSubmit={handleSearch} className="liquid-glass p-2 rounded-2xl flex gap-2 border border-white/5 shadow-2xl">
           <div className="relative flex-1">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-rm-text-muted" />
-            <input 
-              type="text" 
+            <input
+              type="text"
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
-              placeholder="Ej: ORD-1234..."
-              className="w-full bg-transparent border-none py-4 pl-12 pr-4 text-white focus:ring-0 placeholder:text-white/20 font-bold" 
+              placeholder="Pegá tu código de seguimiento..."
+              className="w-full bg-transparent border-none py-4 pl-12 pr-4 text-white focus:ring-0 placeholder:text-white/25 font-mono text-sm"
             />
           </div>
-          <button type="submit" disabled={loading} className="bg-rm-blue disabled:opacity-50 hover:bg-rm-blue/80 text-white font-bold px-8 rounded-xl transition-all shadow-lg shadow-rm-blue/20">
-            {loading ? "Buscando..." : "Buscar"}</button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-rm-blue disabled:opacity-50 hover:bg-rm-blue/80 text-white font-bold px-6 sm:px-8 rounded-xl transition-all shadow-lg shadow-rm-blue/20"
+          >
+            {loading ? "Buscando..." : "Buscar"}
+          </button>
         </form>
 
-        {hasSearched && !result && (
-          <div className="liquid-glass p-8 rounded-2xl text-center border border-red-500/10 animate-in fade-in slide-in-from-bottom-4">
-            <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold mb-2">No encontramos esa orden</h3>
-            <p className="text-rm-text-muted text-sm">Verifica que el numero sea correcto e intentalo de nuevo.</p>
+        {hasSearched && !loading && !orden && (
+          <div className="liquid-glass p-8 rounded-2xl text-center border border-red-500/15 space-y-2">
+            <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-2" />
+            <h3 className="text-xl font-bold">
+              {invalidFormat ? "Formato de código inválido" : "No encontramos esa orden"}
+            </h3>
+            <p className="text-rm-text-muted text-sm">
+              {invalidFormat
+                ? "Pegá el código completo (o abrí directamente el link que te enviamos por WhatsApp)."
+                : "Verificá que el código sea correcto e intentá de nuevo."}
+            </p>
           </div>
         )}
 
-        {result && (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500">
-            <div className="liquid-glass rounded-3xl p-8 border border-white/5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-8 opacity-10"><ClipboardList className="w-32 h-32" /></div>
-              <div className="relative z-10 space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <span className="text-xs font-bold text-rm-blue uppercase tracking-widest bg-rm-blue/10 px-3 py-1 rounded-full border border-rm-blue/20">Orden #{result.id}</span>
-                    <h2 className="text-3xl font-black mt-2">{result.equipo}</h2>
-                    <p className="text-rm-text-muted font-medium">{result.marca} {result.modelo}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-rm-text-muted uppercase font-bold">Estado Actual</p>
-                    <p className={`text-xl font-black ${ESTADO_ORDEN_COLORS[result.estado] || ""}`}>{ESTADO_ORDEN_LABELS[result.estado] || result.estado}</p>
-                  </div>
+        {orden && (
+          <div className="space-y-6">
+            <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/5 relative overflow-hidden space-y-5">
+              <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                <ClipboardList className="w-32 h-32" />
+              </div>
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span className="text-xs font-bold text-rm-blue uppercase tracking-widest bg-rm-blue/10 px-3 py-1 rounded-full border border-rm-blue/20">
+                    {orden.numero_orden ? `Orden #${orden.numero_orden}` : `Orden ${orden.id.slice(0, 8)}`}
+                  </span>
+                  <h2 className="text-3xl font-black mt-2">{orden.equipo}</h2>
+                  {(orden.marca || orden.modelo) && (
+                    <p className="text-rm-text-muted font-medium">
+                      {[orden.marca, orden.modelo].filter(Boolean).join(" ")}
+                    </p>
+                  )}
+                </div>
+                <div className="sm:text-right">
+                  <p className="text-xs text-rm-text-muted uppercase font-bold mb-1">Estado actual</p>
+                  <span
+                    className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold border ${
+                      ESTADO_ORDEN_COLORS[orden.estado] || "bg-white/5 text-rm-text-muted border-white/10"
+                    }`}
+                  >
+                    {ESTADO_ORDEN_LABELS[orden.estado] || orden.estado}
+                  </span>
                 </div>
               </div>
+
+              {(orden.diagnostico || (orden.presupuesto ?? 0) > 0) && (
+                <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/5">
+                  {orden.diagnostico ? (
+                    <div>
+                      <p className="text-[11px] text-rm-text-muted uppercase font-bold mb-1">Diagnóstico</p>
+                      <p className="text-sm text-white">{orden.diagnostico}</p>
+                    </div>
+                  ) : null}
+                  {orden.presupuesto && orden.presupuesto > 0 ? (
+                    <div>
+                      <p className="text-[11px] text-rm-text-muted uppercase font-bold mb-1">Presupuesto</p>
+                      <p className="text-lg font-black font-mono text-white">
+                        {formatCurrency(orden.presupuesto)}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/5 text-xs text-rm-text-muted">
+                <div className="flex flex-wrap gap-4">
+                  {orden.fecha_ingreso ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-rm-blue" /> Ingreso: {formatDate(orden.fecha_ingreso)}
+                    </span>
+                  ) : null}
+                  {orden.garantia_hasta ? (
+                    <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
+                      <ShieldCheck className="w-3.5 h-3.5" /> Garantía: {formatDate(orden.garantia_hasta)}
+                    </span>
+                  ) : null}
+                </div>
+                {trackingSlug ? (
+                  <Link
+                    href={`/orden/${trackingSlug}`}
+                    className="inline-flex items-center gap-1.5 text-rm-blue hover:underline font-semibold"
+                  >
+                    Abrir enlace directo <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                ) : null}
+              </div>
             </div>
+
+            {historial.length > 0 && (
+              <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-white/5">
+                <h3 className="text-sm font-bold text-rm-text-muted uppercase tracking-wider mb-4">Historial</h3>
+                <div className="space-y-1">
+                  {historial.map((h, i) => (
+                    <div key={h.id} className="flex gap-3">
+                      <div className="flex flex-col items-center">
+                        <div
+                          className={`w-2.5 h-2.5 rounded-full shrink-0 mt-1.5 ${
+                            i === historial.length - 1 ? "bg-rm-blue" : "bg-white/20"
+                          }`}
+                        />
+                        {i < historial.length - 1 && <div className="w-px flex-1 bg-white/10 my-1" />}
+                      </div>
+                      <div className="pb-3 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                              ESTADO_ORDEN_COLORS[h.estado_nuevo] || "bg-white/5 text-rm-text-muted border-white/10"
+                            }`}
+                          >
+                            {ESTADO_ORDEN_LABELS[h.estado_nuevo] || h.estado_nuevo}
+                          </span>
+                          <span className="text-xs text-rm-text-muted">{formatDateTime(h.fecha)}</span>
+                        </div>
+                        {h.nota ? <p className="text-xs text-rm-text-muted mt-1">{h.nota}</p> : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

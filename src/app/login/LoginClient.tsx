@@ -45,7 +45,7 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
       return;
     }
 
-    const role = data.user.user_metadata?.role;
+    const role = data.user.app_metadata?.role;
     if (role !== "admin") {
       await supabase.auth.signOut();
       setMessage("Tu usuario no tiene permisos de administrador.");
@@ -63,39 +63,39 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
       <div className="glow-bg-blue w-[420px] h-[420px] bottom-[-120px] right-[-100px] opacity-30" />
 
       <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <section className="liquid-glass glass-shine rounded-3xl p-8 sm:p-10 flex flex-col justify-between min-h-[520px]">
+        <section className="liquid-glass glass-shine rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-8">
-              <Image src="/images/logo-rm.png" alt="RM Logo" width={180} height={60} className="object-contain h-14 w-auto shrink-0" />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 mb-6">
+              <Image src="/images/logo-rm.png" alt="RM Logo" width={180} height={60} className="object-contain h-12 w-auto shrink-0" />
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-rm-text-muted font-bold mb-1">Acceso privado</p>
-                <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tighter">Ingreso al panel</h1>
+                <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tighter">Ingreso al panel</h1>
               </div>
             </div>
 
-            <p className="text-rm-text-muted text-lg leading-relaxed max-w-xl mb-8">
-              Ingresá con tu cuenta de administrador para revisar inventario, órdenes y ventas. El acceso se valida por sesión y rol.
+            <p className="text-rm-text-muted text-base leading-relaxed max-w-xl mb-6">
+              Ingresá con tu cuenta de administrador para gestionar órdenes de reparación, seguimiento de clientes y operaciones de RM Servicio Técnico.
             </p>
 
-            <div className="space-y-4">
-              <div className="liquid-glass-subtle rounded-2xl p-4 flex items-center gap-3">
+            <div className="space-y-3">
+              <div className="liquid-glass-subtle rounded-2xl p-3.5 flex items-center gap-3">
                 <ShieldCheck className="w-5 h-5 text-rm-blue shrink-0" />
-                <span className="text-sm text-rm-text-muted">Solo usuarios con rol <span className="text-white font-semibold">admin</span> pueden entrar.</span>
+                <span className="text-sm text-rm-text-muted">Acceso restringido a personal autorizado del taller.</span>
               </div>
-              <div className="liquid-glass-subtle rounded-2xl p-4 flex items-center gap-3">
+              <div className="liquid-glass-subtle rounded-2xl p-3.5 flex items-center gap-3">
                 <LockKeyhole className="w-5 h-5 text-rm-blue shrink-0" />
-                <span className="text-sm text-rm-text-muted">La sesión queda persistida en cookies para proteger el panel en servidor.</span>
+                <span className="text-sm text-rm-text-muted">Sesión protegida en servidor mediante cookies seguras.</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-8 flex items-center justify-between gap-4 text-sm text-rm-text-muted">
+          <div className="mt-6 flex items-center justify-between gap-4 text-sm text-rm-text-muted">
             <Link href="/" className="hover:text-white transition-colors">Volver al sitio</Link>
             <span className="hidden sm:inline">RM Servicio Técnico</span>
           </div>
         </section>
 
-        <section className="liquid-glass glass-shine rounded-3xl p-8 sm:p-10">
+        <section className="liquid-glass glass-shine rounded-3xl p-6 sm:p-8 flex flex-col justify-center">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label htmlFor="email" className="block text-sm font-semibold text-white mb-2">Email</label>
@@ -142,10 +142,6 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
               {loading ? "Validando acceso..." : "Entrar al panel"}
               {!loading ? <ArrowRight className="w-5 h-5" /> : null}
             </button>
-
-            <p className="text-xs text-rm-text-muted leading-relaxed">
-              Si ves un error de permisos, revisá que tu usuario tenga <span className="text-white font-semibold">user_metadata.role = admin</span> en Supabase.
-            </p>
           </form>
         </section>
       </div>
