@@ -27,7 +27,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-black/65 z-40 lg:hidden backdrop-blur-md"
           onClick={() => setMobileOpen && setMobileOpen(false)}
         />
       )}
@@ -36,10 +36,10 @@ export default function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
         aria-label="Menú lateral"
         className={`fixed left-0 top-0 h-screen z-50 flex flex-col transition-transform duration-300 ease-in-out w-64 ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
-        <div className="absolute inset-0 liquid-glass rounded-none border-l-0 border-t-0 border-b-0" />
+        <div className="absolute inset-0 bg-rm-surface border-r border-rm-border" />
 
         <div className="relative z-10 flex flex-col h-full">
-          <div className="flex items-center justify-between p-5 border-b border-white/5 min-h-[72px]">
+          <div className="flex items-center justify-between p-5 border-b border-rm-border min-h-[72px]">
             <div className="flex items-center gap-3">
               <Image src="/images/logo-rm.png" alt="RM Logo" width={120} height={36} className="object-contain h-9 w-auto" />
               <div className="overflow-hidden flex items-center mt-1">
@@ -78,7 +78,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
             })}
           </nav>
 
-          <div className="p-3 border-t border-white/5 space-y-2">
+          <div className="p-3 border-t border-rm-border space-y-2">
             <ThemeToggleButton
               showLabel
               className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-rm-text-muted hover:text-rm-blue hover:bg-white/5 transition-all active:scale-95"

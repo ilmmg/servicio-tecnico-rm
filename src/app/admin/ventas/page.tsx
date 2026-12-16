@@ -169,8 +169,8 @@ function VentasContent() {
           onClick={() => setActiveTab("pos")}
           className={`px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all text-sm active:scale-95 ${
             activeTab === "pos"
-              ? "bg-rm-blue text-white shadow-sm shadow-rm-blue/25"
-              : "liquid-glass text-rm-text-muted hover:text-white"
+              ? "bg-rm-blue text-white"
+              : "bg-rm-card border border-rm-border text-rm-text-muted hover:text-white"
           }`}
         >
           <ShoppingCart className="w-5 h-5" /> Punto de Venta
@@ -181,8 +181,8 @@ function VentasContent() {
           onClick={() => setActiveTab("history")}
           className={`px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all text-sm active:scale-95 ${
             activeTab === "history"
-              ? "bg-rm-blue text-white shadow-sm shadow-rm-blue/25"
-              : "liquid-glass text-rm-text-muted hover:text-white"
+              ? "bg-rm-blue text-white"
+              : "bg-rm-card border border-rm-border text-rm-text-muted hover:text-white"
           }`}
         >
           <Receipt className="w-5 h-5" /> Historial
@@ -200,8 +200,8 @@ function VentasContent() {
           }}
           className={`min-h-[44px] px-2 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all text-xs active:scale-95 ${
             activeTab === "pos" && mobilePosPane === "catalog"
-              ? "bg-rm-blue text-white shadow-sm shadow-rm-blue/25"
-              : "liquid-glass text-rm-text-muted hover:text-white"
+              ? "bg-rm-blue text-white"
+              : "bg-rm-card border border-rm-border text-rm-text-muted hover:text-white"
           }`}
         >
           Catálogo
@@ -215,8 +215,8 @@ function VentasContent() {
           }}
           className={`min-h-[44px] px-2 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all text-xs active:scale-95 ${
             activeTab === "pos" && mobilePosPane === "cart"
-              ? "bg-rm-blue text-white shadow-sm shadow-rm-blue/25"
-              : "liquid-glass text-rm-text-muted hover:text-white"
+              ? "bg-rm-blue text-white"
+              : "bg-rm-card border border-rm-border text-rm-text-muted hover:text-white"
           }`}
         >
           <ShoppingCart className="w-4 h-4 shrink-0" />
@@ -228,8 +228,8 @@ function VentasContent() {
           onClick={() => setActiveTab("history")}
           className={`min-h-[44px] px-2 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all text-xs active:scale-95 ${
             activeTab === "history"
-              ? "bg-rm-blue text-white shadow-sm shadow-rm-blue/25"
-              : "liquid-glass text-rm-text-muted hover:text-white"
+              ? "bg-rm-blue text-white"
+              : "bg-rm-card border border-rm-border text-rm-text-muted hover:text-white"
           }`}
         >
           <Receipt className="w-4 h-4 shrink-0" />
@@ -245,7 +245,7 @@ function VentasContent() {
               mobilePosPane === "catalog" ? "flex" : "hidden lg:flex"
             } flex-1 flex-col liquid-glass rounded-2xl overflow-hidden min-h-0`}
           >
-            <div className="p-4 sm:p-5 border-b border-white/5 shrink-0">
+            <div className="p-4 sm:p-5 border-b border-rm-border shrink-0">
               <h2 className="text-base sm:text-xl font-bold text-white mb-3 sm:mb-4">Catálogo</h2>
               <div className="relative">
                 <label htmlFor="ventas-search" className="sr-only">
@@ -285,12 +285,14 @@ function VentasContent() {
                       key={p.id}
                       type="button"
                       onClick={() => addToCart(p)}
-                      className={`text-left liquid-glass-subtle rounded-xl p-3 sm:p-4 hover:border-rm-blue/50 hover:bg-white/5 transition-all group flex flex-col active:scale-95 ${
-                        qtyInCart > 0 ? "border-rm-blue/50" : ""
+                      className={`text-left bg-rm-surface rounded-xl p-3 sm:p-4 border transition-colors group flex flex-col active:scale-95 ${
+                        qtyInCart > 0
+                          ? "border-rm-blue"
+                          : "border-rm-border hover:border-rm-blue/50"
                       }`}
                     >
                       <div className="flex justify-between items-start mb-1.5 sm:mb-2 gap-1 w-full">
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-white/5 text-rm-text-muted capitalize truncate">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-rm-card border border-rm-border text-rm-text-muted capitalize truncate">
                           {p.categoria}
                         </span>
                         <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
@@ -319,7 +321,7 @@ function VentasContent() {
                           En carrito: {qtyInCart}
                         </span>
                       )}
-                      <p className="text-base sm:text-lg font-black text-white">
+                      <p className="text-base sm:text-lg font-extrabold text-white">
                         {formatCurrency(p.precio)}
                       </p>
                     </button>
@@ -340,7 +342,7 @@ function VentasContent() {
               mobilePosPane === "cart" ? "flex" : "hidden lg:flex"
             } w-full lg:w-[380px] flex-col liquid-glass rounded-2xl overflow-hidden shrink-0`}
           >
-            <div className="p-4 sm:p-5 border-b border-white/5 bg-rm-blue/10 flex items-center gap-3 shrink-0">
+            <div className="p-4 sm:p-5 border-b border-rm-border bg-rm-surface flex items-center gap-3 shrink-0">
               <ShoppingCart className="w-5 h-5 text-rm-blue" />
               <h2 className="text-base sm:text-lg font-bold text-white">Carrito</h2>
               {cartCount > 0 && (
@@ -367,7 +369,7 @@ function VentasContent() {
                   {cart.map((item) => (
                     <div
                       key={item.p.id}
-                      className="flex gap-3 bg-white/5 rounded-xl p-3 border border-white/10"
+                      className="flex gap-3 bg-rm-surface rounded-xl p-3 border border-rm-border"
                     >
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-white text-sm truncate">{item.p.nombre}</p>
@@ -379,7 +381,7 @@ function VentasContent() {
                         <p className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">
                           {formatCurrency(item.p.precio * item.qty)}
                         </p>
-                        <div className="flex items-center gap-1 bg-white/5 border border-white/10 rounded-lg p-0.5">
+                        <div className="flex items-center gap-1 bg-rm-card border border-rm-border rounded-lg p-0.5">
                           <button
                             type="button"
                             onClick={() => updateQty(item.p.id, -1)}
@@ -418,7 +420,7 @@ function VentasContent() {
             </div>
 
             {/* CHECKOUT */}
-            <div className="p-4 sm:p-5 border-t border-white/5 bg-white/[0.03] space-y-3 sm:space-y-4 shrink-0">
+            <div className="p-4 sm:p-5 border-t border-rm-border bg-rm-surface space-y-3 sm:space-y-4 shrink-0">
               <div className="relative">
                 <label htmlFor="venta-cliente" className="sr-only">
                   Nombre del cliente (opcional)
@@ -473,9 +475,9 @@ function VentasContent() {
                   </select>
                 </div>
               </div>
-              <div className="flex justify-between items-end pt-2 border-t border-white/5">
+              <div className="flex justify-between items-end pt-2 border-t border-rm-border">
                 <span className="text-rm-text-muted font-medium text-sm">Total</span>
-                <span className="text-2xl sm:text-3xl font-black text-white tracking-tighter">
+                <span className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                   {formatCurrency(total)}
                 </span>
               </div>
@@ -496,13 +498,13 @@ function VentasContent() {
               <button
                 type="button"
                 onClick={() => setMobilePosPane("cart")}
-                className="w-full bg-rm-blue hover:bg-rm-blue-dark text-white rounded-2xl px-4 py-3.5 shadow-xl shadow-rm-blue/35 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform"
+                className="w-full bg-rm-blue hover:bg-rm-blue-dark text-white rounded-2xl px-4 py-3.5 shadow-lg flex items-center justify-between gap-3 active:scale-[0.98] transition-transform"
               >
                 <span className="flex items-center gap-2 font-bold text-sm">
                   <ShoppingCart className="w-5 h-5" />
                   Ver carrito ({cartCount})
                 </span>
-                <span className="font-black text-base">{formatCurrency(total)}</span>
+                <span className="font-extrabold text-base">{formatCurrency(total)}</span>
               </button>
             </div>
           )}
@@ -511,7 +513,7 @@ function VentasContent() {
 
       {activeTab === "history" && (
         <div className="flex-1 liquid-glass rounded-2xl overflow-hidden flex flex-col min-h-0">
-          <div className="p-4 sm:p-6 border-b border-white/5 flex flex-col sm:flex-row justify-between sm:items-center gap-3 bg-white/[0.03] shrink-0">
+          <div className="p-4 sm:p-6 border-b border-rm-border flex flex-col sm:flex-row justify-between sm:items-center gap-3 bg-rm-surface shrink-0">
             <div>
               <h2 className="text-base sm:text-xl font-bold text-white mb-0.5">
                 Historial de Ventas
@@ -531,7 +533,7 @@ function VentasContent() {
             ) : (
               <>
                 {/* Mobile Cards */}
-                <div className="sm:hidden divide-y divide-white/5">
+                <div className="sm:hidden divide-y divide-rm-border">
                   {ventas.map((v) => {
                     const shortId = v.id.split("-")[0].toUpperCase();
                     return (
@@ -576,27 +578,27 @@ function VentasContent() {
                 <table className="hidden sm:table w-full text-left border-collapse">
                   <thead className="sticky top-0 bg-rm-surface/95 backdrop-blur-md z-10">
                     <tr>
-                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-white/5">
+                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-rm-border">
                         Fecha
                       </th>
-                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-white/5">
+                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-rm-border">
                         Cliente
                       </th>
-                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-white/5">
+                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-rm-border">
                         Detalle
                       </th>
-                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-white/5">
+                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-rm-border">
                         Pago
                       </th>
-                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-white/5 text-right">
+                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-rm-border text-right">
                         Total
                       </th>
-                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-white/5 text-center">
+                      <th className="px-5 py-4 text-xs font-bold text-rm-text-muted uppercase tracking-wider border-b border-rm-border text-center">
                         Acción
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-rm-border">
                     {ventas.map((v) => {
                       const shortId = v.id.split("-")[0].toUpperCase();
                       return (
@@ -658,14 +660,14 @@ function VentasContent() {
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <div>
-            <h3 className="text-2xl font-black text-white">
+            <h3 className="text-2xl font-extrabold text-white">
               {lastVenta && formatCurrency(lastVenta.total)}
             </h3>
             <p className="text-rm-text-muted text-sm mt-1">
               Registrado en {lastVenta?.metodoPago}
             </p>
           </div>
-          <div className="flex flex-col gap-3 pt-4 border-t border-white/5">
+          <div className="flex flex-col gap-3 pt-4 border-t border-rm-border">
             <button
               type="button"
               onClick={() => {

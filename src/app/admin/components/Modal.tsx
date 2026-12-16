@@ -41,18 +41,18 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" role="presentation" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-md" role="presentation" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`relative z-10 ${maxWidth} w-full liquid-glass rounded-t-3xl sm:rounded-3xl shadow-2xl shadow-black/50 max-h-[92dvh] sm:max-h-[90vh] flex flex-col focus:outline-none`}
+        className={`relative z-10 ${maxWidth} w-full bg-rm-surface border border-rm-border rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col focus:outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 shrink-0" />
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/5 shrink-0">
+        <div className="sm:hidden w-10 h-1 rounded-full bg-rm-border mx-auto mt-2.5 shrink-0" />
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-rm-border shrink-0">
           <h2 id={titleId} className="text-lg font-bold text-white">
             {title}
           </h2>

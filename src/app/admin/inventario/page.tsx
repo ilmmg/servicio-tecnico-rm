@@ -152,7 +152,7 @@ export default function InventarioPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Inventario</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Inventario</h1>
           <p className="text-rm-text-muted mt-0.5 text-sm">
             {productos.length} productos registrados
           </p>
@@ -176,7 +176,7 @@ export default function InventarioPage() {
             <DollarSign className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
             Dólar
           </label>
-          <div className="flex items-center bg-white/5 border border-white/10 rounded-lg px-2.5 min-h-[40px]">
+          <div className="flex items-center bg-rm-card border border-rm-border rounded-lg px-2.5 min-h-[40px]">
             <span className="text-rm-text-muted mr-1 text-sm">$</span>
             <input
               id="inv-dolar"
@@ -189,7 +189,7 @@ export default function InventarioPage() {
             />
           </div>
         </div>
-        <div className="hidden sm:block w-px h-5 bg-white/10" />
+        <div className="hidden sm:block w-px h-5 bg-rm-border" />
         <div className="flex items-center justify-between sm:justify-start gap-2 text-sm">
           <label
             htmlFor="inv-margen"
@@ -198,7 +198,7 @@ export default function InventarioPage() {
             <TrendingUp className="w-4 h-4 text-rm-blue" />
             Margen
           </label>
-          <div className="flex items-center bg-white/5 border border-white/10 rounded-lg px-2.5 min-h-[40px]">
+          <div className="flex items-center bg-rm-card border border-rm-border rounded-lg px-2.5 min-h-[40px]">
             <input
               id="inv-margen"
               type="number"
@@ -276,8 +276,8 @@ export default function InventarioPage() {
                 onClick={() => setFilterCat(pill.key)}
                 className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all active:scale-95 ${
                   active
-                    ? "bg-rm-blue text-white border-rm-blue shadow-sm shadow-rm-blue/25"
-                    : "bg-white/[0.03] text-rm-text-muted border-white/10 hover:text-white"
+                    ? "bg-rm-blue text-white border-rm-blue"
+                    : "bg-rm-card text-rm-text-muted border-rm-border hover:text-white"
                 }`}
               >
                 {pill.label} ({pill.count})
@@ -368,7 +368,7 @@ export default function InventarioPage() {
                       colorClasses={ESTADO_PRODUCTO_COLORS[p.estado]}
                     />
                   </div>
-                  <div className="flex items-end justify-between mt-3 pt-3 border-t border-white/5 gap-2">
+                  <div className="flex items-end justify-between mt-3 pt-3 border-t border-rm-border gap-2">
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
                       {p.costoUSD > 0 && (
                         <div>
@@ -437,7 +437,7 @@ export default function InventarioPage() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-white/5">
+                  <tr className="border-b border-rm-border">
                     <th className="px-5 py-3.5 text-left text-xs font-bold text-rm-text-muted uppercase tracking-wider">
                       Producto
                     </th>
@@ -464,7 +464,7 @@ export default function InventarioPage() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-rm-border">
                   {filtered.map((p) => {
                     const costoBase = Math.max(
                       p.costoPesos || 0,
@@ -574,7 +574,7 @@ export default function InventarioPage() {
         type="button"
         onClick={openNew}
         aria-label="Nuevo producto"
-        className="lg:hidden fixed bottom-20 right-4 z-20 w-14 h-14 rounded-full bg-rm-blue hover:bg-rm-blue-dark text-white shadow-xl shadow-rm-blue/35 flex items-center justify-center active:scale-95 transition-transform"
+        className="lg:hidden fixed bottom-20 right-4 z-20 w-14 h-14 rounded-full bg-rm-blue hover:bg-rm-blue-dark text-white shadow-lg flex items-center justify-center active:scale-95 transition-transform"
       >
         <Plus className="w-7 h-7" />
       </button>

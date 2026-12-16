@@ -500,7 +500,7 @@ function OrdenesContent() {
     <div className="space-y-4 sm:space-y-5">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Órdenes</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Órdenes</h1>
           <p className="text-rm-text-muted mt-0.5 text-sm">
             {countsByGroup.activas} activas · {countsByGroup.all} totales
           </p>
@@ -550,8 +550,8 @@ function OrdenesContent() {
                 onClick={() => setFilterEstado(pill.key)}
                 className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all active:scale-95 ${
                   active
-                    ? "bg-rm-blue text-white border-rm-blue shadow-sm shadow-rm-blue/25"
-                    : "bg-white/[0.03] text-rm-text-muted border-white/10 hover:text-white"
+                    ? "bg-rm-blue text-white border-rm-blue"
+                    : "bg-rm-card text-rm-text-muted border-rm-border hover:text-white"
                 }`}
               >
                 {pill.label} ({pill.count})
@@ -578,7 +578,7 @@ function OrdenesContent() {
           {filtered.map((o) => (
             <div
               key={o.id}
-              className="liquid-glass glass-shine rounded-2xl p-4 sm:p-5 transition-all"
+              className="liquid-glass rounded-2xl p-4 sm:p-5 transition-colors"
             >
               <div
                 role="button"
@@ -709,7 +709,7 @@ function OrdenesContent() {
         type="button"
         onClick={openNew}
         aria-label="Nueva orden"
-        className="lg:hidden fixed bottom-20 right-4 z-20 w-14 h-14 rounded-full bg-rm-blue hover:bg-rm-blue-dark text-white shadow-xl shadow-rm-blue/35 flex items-center justify-center active:scale-95 transition-transform"
+        className="lg:hidden fixed bottom-20 right-4 z-20 w-14 h-14 rounded-full bg-rm-blue hover:bg-rm-blue-dark text-white shadow-lg flex items-center justify-center active:scale-95 transition-transform"
       >
         <Plus className="w-7 h-7" />
       </button>

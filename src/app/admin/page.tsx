@@ -37,7 +37,7 @@ export default function AdminDashboard() {
     <div className="space-y-5 sm:space-y-7">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Inicio</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Inicio</h1>
           <p className="text-rm-text-muted mt-0.5 text-sm">RM Servicio Técnico</p>
         </div>
 
@@ -82,13 +82,13 @@ export default function AdminDashboard() {
 
       {ordenes.length > 0 && (
         <div className="liquid-glass rounded-2xl overflow-hidden">
-          <div className="px-4 sm:px-6 py-3.5 border-b border-white/5 flex items-center justify-between">
+          <div className="px-4 sm:px-6 py-3.5 border-b border-rm-border flex items-center justify-between">
             <h2 className="text-base sm:text-lg font-bold text-white">Últimas Órdenes</h2>
             <Link href="/admin/ordenes" className="text-xs font-semibold text-rm-blue hover:underline">
               Ver todas &rarr;
             </Link>
           </div>
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-rm-border">
             {ordenes.slice(0, 5).map((orden) => (
               <Link
                 href={`/admin/ordenes?orden=${orden.id}`}

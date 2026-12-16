@@ -58,18 +58,15 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
   }
 
   return (
-    <main className="min-h-screen bg-rm-black relative overflow-hidden px-4 sm:px-6 py-8 sm:py-10 flex items-center justify-center">
-      <div className="glow-bg-blue w-[700px] h-[700px] top-[-180px] left-1/2 -translate-x-1/2 opacity-50" />
-      <div className="glow-bg-blue w-[420px] h-[420px] bottom-[-120px] right-[-100px] opacity-30" />
-
-      <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <section className="hidden lg:flex liquid-glass glass-shine rounded-3xl p-8 flex-col justify-between">
+    <main className="min-h-screen bg-rm-black px-4 sm:px-6 py-8 sm:py-10 flex items-center justify-center">
+      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <section className="hidden lg:flex liquid-glass rounded-2xl p-8 flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 mb-6">
               <Image src="/images/logo-rm.png" alt="RM Logo" width={180} height={60} className="object-contain h-12 w-auto shrink-0" />
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-rm-text-muted font-bold mb-1">Acceso privado</p>
-                <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tighter">Ingreso al panel</h1>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Ingreso al panel</h1>
               </div>
             </div>
 
@@ -95,12 +92,12 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
           </div>
         </section>
 
-        <section className="liquid-glass glass-shine rounded-3xl p-6 sm:p-8 flex flex-col justify-center">
-          <div className="lg:hidden flex items-center gap-3.5 mb-6 pb-5 border-b border-white/10">
+        <section className="liquid-glass rounded-2xl p-6 sm:p-8 flex flex-col justify-center">
+          <div className="lg:hidden flex items-center gap-3.5 mb-6 pb-5 border-b border-rm-border">
             <Image src="/images/logo-rm.png" alt="RM Logo" width={140} height={44} className="object-contain h-10 w-auto shrink-0" />
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-rm-text-muted font-bold">Acceso privado</p>
-              <h1 className="text-xl font-black text-white tracking-tight">Ingreso al panel</h1>
+              <h1 className="text-xl font-extrabold text-white tracking-tight">Ingreso al panel</h1>
             </div>
           </div>
 
