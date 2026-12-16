@@ -210,6 +210,8 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -0.04em; }
 /* ================================== */
 .admin-input {
   width: 100%;
+  font-size: 16px;
+  min-height: 46px;
   background: rgba(255,255,255,0.04);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255,255,255,0.08);
@@ -432,4 +434,12 @@ select option {
   background-size: 200% auto;
   animation: promo-shimmer 3s linear infinite;
   border: 1px solid rgba(249,115,22,0.2);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

@@ -63,46 +63,62 @@ export default function PublicWorkStatus() {
     setLoading(false);
   };
 
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) setSearchId(text.trim());
+    } catch {
+      // Clipboard permission denied or unsupported
+    }
+  };
+
   const orden = result?.orden;
   const historial = result?.historial || [];
   const trackingSlug = orden?.public_token || orden?.id;
 
   return (
-    <div className="min-h-screen bg-rm-black text-white p-6">
-      <div className="max-w-2xl mx-auto space-y-10 pt-10 pb-16">
-        <div className="text-center space-y-4">
+    <div className="min-h-screen bg-rm-black text-white p-4 sm:p-6">
+      <div className="max-w-2xl mx-auto space-y-8 pt-6 sm:pt-10 pb-16">
+        <div className="text-center space-y-3 sm:space-y-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-rm-text-muted hover:text-white transition-colors mb-4"
+            className="inline-flex items-center gap-2 text-sm text-rm-text-muted hover:text-white transition-colors mb-2"
           >
             <ArrowLeft className="w-4 h-4" /> Volver al inicio
           </Link>
-          <div className="flex justify-center mb-4">
+          <div className="flex justify-center mb-3">
             <div className="p-3 bg-rm-blue/20 rounded-2xl border border-rm-blue/20">
               <Snowflake className="w-8 h-8 text-rm-blue" />
             </div>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Seguimiento de Reparación</h1>
-          <p className="text-rm-text-muted">
+          <p className="text-sm sm:text-base text-rm-text-muted">
             Pegá el código de seguimiento que te enviamos por WhatsApp para ver el estado actual de tu equipo.
           </p>
         </div>
 
-        <form onSubmit={handleSearch} className="liquid-glass p-2 rounded-2xl flex gap-2 border border-white/5 shadow-2xl">
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-rm-text-muted" />
+        <form onSubmit={handleSearch} className="liquid-glass p-2 rounded-2xl flex flex-col sm:flex-row gap-2 border border-white/5 shadow-2xl">
+          <div className="relative flex-1 flex items-center">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-rm-text-muted pointer-events-none" />
             <input
               type="text"
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
               placeholder="Pegá tu código de seguimiento..."
-              className="w-full bg-transparent border-none py-4 pl-12 pr-4 text-white focus:ring-0 placeholder:text-white/25 font-mono text-sm"
+              className="w-full min-h-[48px] bg-transparent border-none py-3 pl-11 pr-20 text-white focus:ring-0 focus:outline-none placeholder:text-white/25 font-mono text-base"
             />
+            <button
+              type="button"
+              onClick={() => void handlePaste()}
+              className="absolute right-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-rm-text-muted hover:text-white transition-colors"
+            >
+              Pegar
+            </button>
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="bg-rm-blue disabled:opacity-50 hover:bg-rm-blue/80 text-white font-bold px-6 sm:px-8 rounded-xl transition-all shadow-lg shadow-rm-blue/20"
+            className="min-h-[48px] w-full sm:w-auto bg-rm-blue disabled:opacity-50 hover:bg-rm-blue/80 text-white font-bold px-6 sm:px-8 rounded-xl transition-all shadow-lg shadow-rm-blue/20 active:scale-95"
           >
             {loading ? "Buscando..." : "Buscar"}
           </button>

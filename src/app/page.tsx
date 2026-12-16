@@ -185,24 +185,24 @@ export default function Home() {
       {/* ============================== */}
       {/* HERO — v2.0 */}
       {/* ============================== */}
-      <section className="relative pt-32 pb-20 sm:pt-44 sm:pb-28 px-6 overflow-hidden">
+      <section className="relative pt-24 pb-14 sm:pt-40 sm:pb-24 px-5 sm:px-6 overflow-hidden">
         {/* Glow animado */}
         <div className="hero-glow" />
 
         <div className="relative z-10 max-w-3xl mx-auto text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6 landing-fade-in">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] mb-5 sm:mb-6 landing-fade-in">
             Tu equipo se rompió.
             <br />
             <span className="text-gradient-blue">Nosotros lo arreglamos.</span>
           </h1>
 
-          <p className="text-lg text-rm-text-muted max-w-xl mx-auto mb-8 leading-relaxed landing-fade-in landing-delay-1">
+          <p className="text-base sm:text-lg text-rm-text-muted max-w-xl mx-auto mb-6 sm:mb-8 leading-relaxed landing-fade-in landing-delay-1">
             Servicio técnico en Laferrere con más de 20 años de experiencia.
             Vamos a tu domicilio, diagnosticamos y reparamos.
           </p>
 
           {/* Trust pills integrados en el hero */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-10 landing-fade-in landing-delay-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-8 sm:mb-10 landing-fade-in landing-delay-2">
             <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rm-card border border-rm-border text-xs font-semibold text-rm-text-muted">
               <Shield className="w-3.5 h-3.5 text-rm-blue" />
               Garantía escrita
@@ -223,14 +223,14 @@ export default function Home() {
               href={waUrl("Hola RM Servicio Técnico, necesito coordinar una revisión para mi equipo.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-base"
+              className="w-full sm:w-auto min-h-[48px] flex items-center justify-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-base active:scale-95"
             >
               <MessageCircle className="w-5 h-5" />
               Escribinos por WhatsApp
             </a>
             <a
               href="tel:+5491149723221"
-              className="flex items-center gap-2 btn-pill-outline px-7 py-3.5 text-base"
+              className="w-full sm:w-auto min-h-[48px] flex items-center justify-center gap-2 btn-pill-outline px-7 py-3.5 text-base active:scale-95"
             >
               <Phone className="w-4 h-4" />
               11 4972-3221
@@ -244,14 +244,14 @@ export default function Home() {
       {/* ============================== */}
       <section
         id="servicios"
-        className="pb-24 sm:pb-32 px-6 scroll-mt-20 reveal-section"
+        className="pb-16 sm:pb-28 px-5 sm:px-6 scroll-mt-20 reveal-section"
         ref={setRef(0)}
       >
         <div className="max-w-3xl mx-auto">
           <p className="text-xs font-bold text-rm-blue uppercase tracking-[0.2em] mb-3 text-center">
             Especialidad
           </p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-center mb-12">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-center mb-8 sm:mb-12">
             Línea blanca y electrónica
           </h2>
 
@@ -259,14 +259,20 @@ export default function Home() {
             {SERVICIOS.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.name} className="service-card">
+                <a
+                  key={item.name}
+                  href={waUrl(`Hola RM Servicio Técnico, necesito reparar: ${item.name}.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="service-card cursor-pointer active:scale-95 text-center"
+                >
                   <div className="service-icon">
                     <Icon className="w-5 h-5" />
                   </div>
                   <span className="text-sm font-semibold text-rm-text">
                     {item.name}
                   </span>
-                </div>
+                </a>
               );
             })}
           </div>
@@ -290,14 +296,14 @@ export default function Home() {
       {/* ============================== */}
       <section
         id="como-funciona"
-        className="pb-24 sm:pb-32 px-6 scroll-mt-20 reveal-section"
+        className="pb-16 sm:pb-28 px-5 sm:px-6 scroll-mt-20 reveal-section"
         ref={setRef(1)}
       >
         <div className="max-w-3xl mx-auto">
           <p className="text-xs font-bold text-rm-blue uppercase tracking-[0.2em] mb-3 text-center">
             Proceso
           </p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-center mb-16">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-center mb-10 sm:mb-16">
             Simple y sin vueltas
           </h2>
 
@@ -348,11 +354,11 @@ export default function Home() {
       {/* ============================== */}
       <section
         id="contacto"
-        className="pb-24 sm:pb-32 px-6 scroll-mt-20 reveal-section"
+        className="pb-16 sm:pb-28 px-5 sm:px-6 scroll-mt-20 reveal-section"
         ref={setRef(2)}
       >
         <div className="max-w-2xl mx-auto">
-          <div className="liquid-glass rounded-2xl px-8 py-12 sm:px-12 sm:py-14">
+          <div className="liquid-glass rounded-2xl px-5 py-8 sm:px-12 sm:py-14">
             <div className="text-center mb-10">
               <span className="inline-block px-4 py-1.5 promo-badge rounded-full text-orange-400 text-xs font-bold mb-5">
                 🏷️ 10% OFF abonando en efectivo
@@ -405,7 +411,7 @@ export default function Home() {
                 href={waUrl("Hola RM Servicio Técnico, quiero solicitar un turno o presupuesto.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-base"
+                className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-base active:scale-95"
               >
                 <MessageCircle className="w-5 h-5" />
                 Escribinos por WhatsApp

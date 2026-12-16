@@ -52,8 +52,8 @@ export default async function OrdenPublicPage({ params }: OrdenPublicPageProps) 
   const waHref = `https://wa.me/5491149723221?text=${encodeURIComponent(waMessage)}`;
 
   return (
-    <div className="min-h-screen bg-rm-black text-rm-text p-6">
-      <div className="max-w-2xl mx-auto space-y-8 pt-6 pb-16">
+    <div className="min-h-screen bg-rm-black text-rm-text p-4 sm:p-6">
+      <div className="max-w-2xl mx-auto space-y-6 sm:space-y-8 pt-4 sm:pt-6 pb-16">
         <div className="flex items-center justify-between">
           <Link
             href="/work"
@@ -216,7 +216,7 @@ export default async function OrdenPublicPage({ params }: OrdenPublicPageProps) 
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-sm"
+                className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-green-600/20 text-sm"
               >
                 <MessageCircle className="w-5 h-5" />
                 Consultar por WhatsApp (11 4972-3221)

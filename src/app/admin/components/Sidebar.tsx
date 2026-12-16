@@ -9,9 +9,9 @@ import ThemeToggleButton from "@/components/ThemeToggleButton";
 import LogoutButton from "./LogoutButton";
 
 const NAV_ITEMS = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/ordenes", label: "Órdenes", icon: ClipboardList },
+  { href: "/admin", label: "Inicio", icon: LayoutDashboard },
   { href: "/admin/inventario", label: "Inventario", icon: Package },
-  { href: "/admin/ordenes", label: "Ordenes", icon: ClipboardList },
   { href: "/admin/ventas", label: "Punto de Venta", icon: ShoppingCart },
   { href: "/admin/integraciones", label: "Integraciones", icon: LinkIcon },
 ];

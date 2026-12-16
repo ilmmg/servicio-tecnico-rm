@@ -58,12 +58,12 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
   }
 
   return (
-    <main className="min-h-screen bg-rm-black relative overflow-hidden px-6 py-10 flex items-center justify-center">
+    <main className="min-h-screen bg-rm-black relative overflow-hidden px-4 sm:px-6 py-8 sm:py-10 flex items-center justify-center">
       <div className="glow-bg-blue w-[700px] h-[700px] top-[-180px] left-1/2 -translate-x-1/2 opacity-50" />
       <div className="glow-bg-blue w-[420px] h-[420px] bottom-[-120px] right-[-100px] opacity-30" />
 
       <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <section className="liquid-glass glass-shine rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+        <section className="hidden lg:flex liquid-glass glass-shine rounded-3xl p-8 flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 mb-6">
               <Image src="/images/logo-rm.png" alt="RM Logo" width={180} height={60} className="object-contain h-12 w-auto shrink-0" />
@@ -96,6 +96,14 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
         </section>
 
         <section className="liquid-glass glass-shine rounded-3xl p-6 sm:p-8 flex flex-col justify-center">
+          <div className="lg:hidden flex items-center gap-3.5 mb-6 pb-5 border-b border-white/10">
+            <Image src="/images/logo-rm.png" alt="RM Logo" width={140} height={44} className="object-contain h-10 w-auto shrink-0" />
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-rm-text-muted font-bold">Acceso privado</p>
+              <h1 className="text-xl font-black text-white tracking-tight">Ingreso al panel</h1>
+            </div>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label htmlFor="email" className="block text-sm font-semibold text-white mb-2">Email</label>
@@ -104,6 +112,7 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
                 <input
                   id="email"
                   type="email"
+                  inputMode="email"
                   autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
@@ -137,11 +146,17 @@ export default function LoginClient({ nextPath, errorParam }: LoginClientProps) 
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 btn-pill-blue px-6 py-4 text-base disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full min-h-[48px] flex items-center justify-center gap-2 btn-pill-blue px-6 py-3.5 text-base disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {loading ? "Validando acceso..." : "Entrar al panel"}
               {!loading ? <ArrowRight className="w-5 h-5" /> : null}
             </button>
+
+            <div className="lg:hidden text-center pt-2">
+              <Link href="/" className="text-sm text-rm-text-muted hover:text-white transition-colors">
+                Volver al sitio
+              </Link>
+            </div>
           </form>
         </section>
       </div>
