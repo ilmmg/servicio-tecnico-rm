@@ -15,6 +15,11 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -23,7 +28,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
 
     document.addEventListener("keydown", handleEscape);
@@ -35,7 +40,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
       document.body.style.overflow = "";
       previousFocusRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
