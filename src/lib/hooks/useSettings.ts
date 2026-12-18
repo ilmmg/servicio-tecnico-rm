@@ -69,9 +69,9 @@ export function useSettings() {
       .from("settings")
       .upsert({ key: "cotizacion_dolar", value: value, updated_at: new Date().toISOString() });
     if (error) {
-      toast.error("Error al actualizar cotizacion");
+      toast.error("Error al actualizar cotización");
     } else {
-      toast.success("Cotizacion actualizada");
+      toast.success("Cotización actualizada");
     }
   }, [supabase]);
 

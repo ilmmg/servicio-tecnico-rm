@@ -41,7 +41,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="flex items-center gap-1">
           <button
             type="button"
-            aria-label="Abrir menú"
+            aria-label="Menú y preferencias"
+            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
             className="p-2.5 text-rm-text-muted hover:text-rm-blue rounded-lg active:scale-90 transition-all"
           >

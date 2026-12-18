@@ -74,7 +74,7 @@ export default function AdminDashboard() {
         <StatsCard
           title="Stock Bajo"
           value={invStats.stockBajo ?? 0}
-          href="/admin/inventario"
+          href={(invStats.stockBajo ?? 0) > 0 ? "/admin/inventario?filtro=stock_bajo" : "/admin/inventario"}
           icon={<AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6" />}
           color={(invStats.stockBajo ?? 0) > 0 ? "text-red-700 dark:text-red-400" : "text-rm-text-muted"}
         />

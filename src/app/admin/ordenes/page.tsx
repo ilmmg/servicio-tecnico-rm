@@ -10,7 +10,6 @@ import {
   ClipboardList,
   ArrowRightCircle,
   Clock,
-  Undo2,
   MessageCircle,
   Copy,
   MapPin,
@@ -22,6 +21,7 @@ import {
   Loader2,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
   ExternalLink,
   Receipt,
   CheckCircle2,
@@ -126,7 +126,7 @@ function OrdenesContent() {
   const { addVenta } = useSales();
 
   const [search, setSearch] = useState("");
-  const [filterEstado, setFilterEstado] = useState<string>("all");
+  const [filterEstado, setFilterEstado] = useState<string>("activas");
   const [showModal, setShowModal] = useState(() => searchParams.get("nueva") === "1");
   const [detailId, setDetailId] = useState<string | null>(() => searchParams.get("orden"));
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -290,18 +290,20 @@ function OrdenesContent() {
     });
   };
 
+  const trimmedSearch = search.trim();
   const filtered = ordenes.filter((o) => {
-    const s = search.toLowerCase();
-    const matchesSearch =
-      o.clienteNombre.toLowerCase().includes(s) ||
-      o.clienteTelefono.toLowerCase().includes(s) ||
-      o.equipo.toLowerCase().includes(s) ||
-      o.marca.toLowerCase().includes(s) ||
-      o.id.toLowerCase().includes(s) ||
-      (o.numeroOrden ? String(o.numeroOrden).includes(s) : false);
+    if (trimmedSearch) {
+      const s = trimmedSearch.toLowerCase();
+      return (
+        o.clienteNombre.toLowerCase().includes(s) ||
+        o.clienteTelefono.toLowerCase().includes(s) ||
+        o.equipo.toLowerCase().includes(s) ||
+        o.marca.toLowerCase().includes(s) ||
+        o.id.toLowerCase().includes(s) ||
+        (o.numeroOrden ? String(o.numeroOrden).includes(s) : false)
+      );
+    }
 
-    if (!matchesSearch) return false;
-    if (filterEstado === "all") return true;
     if (filterEstado === "activas") return !CERRADAS_ESTADOS.has(o.estado);
     if (filterEstado === "por_revisar") return POR_REVISAR_ESTADOS.has(o.estado);
     if (filterEstado === "en_curso") return EN_CURSO_ESTADOS.has(o.estado);
@@ -385,13 +387,6 @@ function OrdenesContent() {
     const idx = ESTADO_FLOW.indexOf(orden.estado);
     if (idx >= 0 && idx < ESTADO_FLOW.length - 1) {
       setNoteModalData({ orden, newState: ESTADO_FLOW[idx + 1] });
-    }
-  };
-
-  const handleRegresarEstado = async (orden: OrdenTrabajo) => {
-    const idx = ESTADO_FLOW.indexOf(orden.estado);
-    if (idx > 0) {
-      await changeEstado(orden.id, ESTADO_FLOW[idx - 1], "Regreso por corrección");
     }
   };
 
@@ -488,7 +483,6 @@ function OrdenesContent() {
   const lc = "block text-sm font-semibold text-rm-text-muted mb-1.5";
 
   const filterPills = [
-    { key: "all", label: "Todas", count: countsByGroup.all },
     { key: "activas", label: "Activas", count: countsByGroup.activas },
     { key: "por_revisar", label: "Por revisar", count: countsByGroup.por_revisar },
     { key: "en_curso", label: "En curso", count: countsByGroup.en_curso },
@@ -506,6 +500,7 @@ function OrdenesContent() {
           </p>
         </div>
         <button
+          type="button"
           onClick={openNew}
           className="hidden lg:flex btn-pill-blue items-center gap-2 px-5 py-3 text-sm justify-center active:scale-95 transition-transform"
         >
@@ -538,16 +533,24 @@ function OrdenesContent() {
             </button>
           ) : null}
         </div>
+        {trimmedSearch ? (
+          <p role="status" className="text-xs text-rm-text-muted px-1">
+            Buscando en todas las órdenes (incluye cerradas)
+          </p>
+        ) : null}
 
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Filtrar por estado">
           {filterPills.map((pill) => {
-            const active = filterEstado === pill.key;
+            const active = !trimmedSearch && filterEstado === pill.key;
             return (
               <button
                 key={pill.key}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setFilterEstado(pill.key)}
+                onClick={() => {
+                  setFilterEstado(pill.key);
+                  if (search) setSearch("");
+                }}
                 className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all active:scale-95 ${
                   active
                     ? "bg-rm-blue text-white border-rm-blue"
@@ -562,16 +565,44 @@ function OrdenesContent() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-rm-text-muted">
+        <div className="flex flex-col items-center justify-center py-16 text-rm-text-muted text-center">
           <ClipboardList className="w-14 h-14 mb-4 opacity-30" />
-          <p className="text-lg font-medium text-white">No hay órdenes</p>
-          <p className="text-sm text-rm-text-muted mb-5">Tocá + para cargar un equipo en segundos</p>
-          <button
-            onClick={openNew}
-            className="btn-pill-blue flex items-center gap-2 px-6 py-3 text-sm active:scale-95"
-          >
-            <Plus className="w-4 h-4" /> Nueva Orden
-          </button>
+          <p className="text-lg font-medium text-white">
+            {trimmedSearch ? "No encontramos órdenes para esa búsqueda" : "No hay órdenes"}
+          </p>
+          <p className="text-sm text-rm-text-muted mb-5">
+            {trimmedSearch
+              ? "Probá con otro nombre, teléfono, equipo o número"
+              : "Tocá + para cargar un equipo en segundos"}
+          </p>
+          {trimmedSearch ? (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="btn-glass px-5 py-2.5 text-sm active:scale-95"
+            >
+              Limpiar búsqueda
+            </button>
+          ) : (
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={openNew}
+                className="btn-pill-blue flex items-center gap-2 px-6 py-3 text-sm active:scale-95"
+              >
+                <Plus className="w-4 h-4" /> Nueva Orden
+              </button>
+              {filterEstado !== "cerradas" && countsByGroup.cerradas > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFilterEstado("cerradas")}
+                  className="btn-glass px-5 py-3 text-sm active:scale-95"
+                >
+                  Ver cerradas ({countsByGroup.cerradas})
+                </button>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
@@ -601,7 +632,7 @@ function OrdenesContent() {
                           #{o.numeroOrden}
                         </span>
                       ) : null}
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-rm-text-muted">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-rm-surface border border-rm-border text-rm-text-muted">
                         {o.modalidad === "domicilio" ? (
                           <MapPin className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                         ) : (
@@ -618,10 +649,13 @@ function OrdenesContent() {
                     <p className="font-bold text-white text-base sm:text-lg truncate">{o.clienteNombre}</p>
                     <p className="text-xs sm:text-sm text-rm-text-muted truncate">{o.clienteTelefono}</p>
                   </div>
-                  <StatusBadge
-                    label={ESTADO_ORDEN_LABELS[o.estado] || o.estado}
-                    colorClasses={ESTADO_ORDEN_COLORS[o.estado] || "bg-white/5 text-rm-text-muted border-white/10"}
-                  />
+                  <div className="flex items-center gap-1 shrink-0">
+                    <StatusBadge
+                      label={ESTADO_ORDEN_LABELS[o.estado] || o.estado}
+                      colorClasses={ESTADO_ORDEN_COLORS[o.estado] || "bg-rm-surface text-rm-text-muted border-rm-border"}
+                    />
+                    <ChevronRight className="w-4 h-4 text-rm-text-muted" aria-hidden="true" />
+                  </div>
                 </div>
 
                 <div className="space-y-1 mb-3 text-sm">
@@ -647,12 +681,12 @@ function OrdenesContent() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/5">
+              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-rm-border">
                 <button
                   type="button"
                   onClick={() => handleSendWhatsApp(o)}
                   aria-label={`Enviar WhatsApp a ${o.clienteNombre}`}
-                  className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 hover:bg-emerald-200/80 dark:text-emerald-300 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:hover:bg-emerald-500/20 active:scale-95 transition-all"
+                  className="flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 hover:bg-emerald-200/80 dark:text-emerald-300 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:hover:bg-emerald-500/20 active:scale-95 transition-all"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" />
                   <span>WhatsApp</span>
@@ -663,7 +697,7 @@ function OrdenesContent() {
                     type="button"
                     onClick={() => openDeliverModal(o)}
                     aria-label={`Entregar y cobrar orden de ${o.clienteNombre}`}
-                    className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-blue-800 bg-blue-100 border border-blue-300 hover:bg-blue-200/80 dark:text-rm-blue dark:bg-rm-blue/15 dark:border-rm-blue/25 active:scale-95 transition-all"
+                    className="flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-bold text-blue-800 bg-blue-100 border border-blue-300 hover:bg-blue-200/80 dark:text-rm-blue dark:bg-rm-blue/15 dark:border-rm-blue/25 active:scale-95 transition-all"
                   >
                     <ArrowRightCircle className="w-4 h-4 shrink-0" />
                     <span>Entregar</span>
@@ -673,7 +707,7 @@ function OrdenesContent() {
                     type="button"
                     onClick={() => handleAdvanceEstado(o)}
                     aria-label={`Avanzar estado de orden de ${o.clienteNombre}`}
-                    className="flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 hover:bg-emerald-200/80 dark:text-emerald-300 dark:bg-emerald-400/10 dark:border-emerald-400/20 active:scale-95 transition-all"
+                    className="flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 hover:bg-emerald-200/80 dark:text-emerald-300 dark:bg-emerald-400/10 dark:border-emerald-400/20 active:scale-95 transition-all"
                   >
                     <ArrowRightCircle className="w-4 h-4 shrink-0" />
                     <span>Avanzar</span>
@@ -683,21 +717,12 @@ function OrdenesContent() {
                     type="button"
                     onClick={() => handleCopyTrackingLink(o)}
                     aria-label={`Copiar link de seguimiento de ${o.clienteNombre}`}
-                    className="btn-glass flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 text-xs active:scale-95"
+                    className="btn-glass flex items-center justify-center gap-1.5 min-h-[42px] px-3 text-xs active:scale-95"
                   >
                     <Copy className="w-4 h-4 shrink-0" />
-                    <span>Link</span>
+                    <span>Copiar link</span>
                   </button>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => setDetailId(o.id)}
-                  aria-label={`Abrir detalle de orden de ${o.clienteNombre}`}
-                  className="btn-glass flex items-center justify-center min-h-[42px] px-2.5 text-xs active:scale-95"
-                >
-                  Detalle
-                </button>
               </div>
             </div>
           ))}
@@ -726,9 +751,9 @@ function OrdenesContent() {
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge
                   label={ESTADO_ORDEN_LABELS[showDetail.estado] || showDetail.estado}
-                  colorClasses={ESTADO_ORDEN_COLORS[showDetail.estado] || "bg-white/5 text-rm-text-muted border-white/10"}
+                  colorClasses={ESTADO_ORDEN_COLORS[showDetail.estado] || "bg-rm-card text-rm-text-muted border-rm-border"}
                 />
-                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-rm-text-muted">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-rm-card border border-rm-border text-rm-text-muted">
                   {showDetail.modalidad === "domicilio" ? "Visita a domicilio" : "En taller"}
                 </span>
               </div>
@@ -762,12 +787,9 @@ function OrdenesContent() {
               </div>
               <div>
                 <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Teléfono</p>
-                <a href={`tel:${showDetail.clienteTelefono}`} className="text-rm-blue font-semibold text-sm block">
+                <a href={`tel:${showDetail.clienteTelefono}`} className="text-rm-blue font-semibold text-sm block hover:underline">
                   {showDetail.clienteTelefono}
                 </a>
-                {showDetail.clienteTelefonoNorm ? (
-                  <p className="text-xs font-mono text-emerald-700 dark:text-emerald-400">+{showDetail.clienteTelefonoNorm}</p>
-                ) : null}
               </div>
               <div>
                 <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Equipo</p>
@@ -814,10 +836,12 @@ function OrdenesContent() {
               <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Problema</p>
               <p className="text-white text-sm">{showDetail.problemaReportado || "-"}</p>
             </div>
-            <div>
-              <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Diagnóstico</p>
-              <p className="text-white text-sm">{showDetail.diagnostico || "-"}</p>
-            </div>
+            {showDetail.diagnostico ? (
+              <div>
+                <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-1">Diagnóstico</p>
+                <p className="text-white text-sm">{showDetail.diagnostico}</p>
+              </div>
+            ) : null}
 
             <OrderPhotosGallery
               ordenId={showDetail.id}
@@ -851,7 +875,7 @@ function OrdenesContent() {
               <button
                 type="button"
                 onClick={() => handleSendWhatsApp(showDetail)}
-                className="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold text-white bg-green-600 hover:bg-green-700 transition-all active:scale-95"
+                className="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold text-white bg-green-600 hover:bg-green-700 transition-colors active:scale-95"
               >
                 <MessageCircle className="w-4 h-4" /> Enviar WhatsApp
               </button>
@@ -872,34 +896,14 @@ function OrdenesContent() {
               >
                 <Pencil className="w-4 h-4" /> Editar orden
               </button>
-              {ESTADO_FLOW.indexOf(showDetail.estado) > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => void handleRegresarEstado(showDetail)}
-                  className="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30 active:scale-95 transition-all"
-                >
-                  <Undo2 className="w-4 h-4" /> Volver atrás
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setDeleteConfirm(showDetail.id)}
-                  className="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold text-red-800 bg-red-100 border border-red-300 dark:text-red-400 dark:bg-red-500/10 dark:border-red-500/20 active:scale-95 transition-all"
-                >
-                  <Trash2 className="w-4 h-4" /> Eliminar
-                </button>
-              )}
-            </div>
-
-            {ESTADO_FLOW.indexOf(showDetail.estado) > 0 && (
               <button
                 type="button"
                 onClick={() => setDeleteConfirm(showDetail.id)}
-                className="w-full flex items-center justify-center gap-2 px-4 min-h-[42px] rounded-xl text-xs font-bold text-red-800 bg-red-100 border border-red-300 dark:text-red-400 dark:bg-red-500/10 dark:border-red-500/20 active:scale-95 transition-all"
+                className="flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-xs font-bold text-red-800 bg-red-100 border border-red-300 dark:text-red-400 dark:bg-red-500/10 dark:border-red-500/20 active:scale-95 transition-all"
               >
-                <Trash2 className="w-4 h-4" /> Eliminar orden
+                <Trash2 className="w-4 h-4" /> Eliminar
               </button>
-            )}
+            </div>
 
             <div>
               <p className="text-xs text-rm-text-muted uppercase tracking-wider mb-3">Historial</p>
@@ -908,16 +912,16 @@ function OrdenesContent() {
                   <div className="flex flex-col items-center">
                     <div
                       className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                        i === showDetail.historial.length - 1 ? "bg-rm-blue" : "bg-white/20"
+                        i === showDetail.historial.length - 1 ? "bg-rm-blue" : "bg-rm-border"
                       }`}
                     />
-                    {i < showDetail.historial.length - 1 && <div className="w-px flex-1 bg-white/10" />}
+                    {i < showDetail.historial.length - 1 && <div className="w-px flex-1 bg-rm-border" />}
                   </div>
                   <div className="pb-3 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge
                         label={ESTADO_ORDEN_LABELS[h.estadoNuevo] || h.estadoNuevo}
-                        colorClasses={ESTADO_ORDEN_COLORS[h.estadoNuevo] || "bg-white/5 text-rm-text-muted border-white/10"}
+                        colorClasses={ESTADO_ORDEN_COLORS[h.estadoNuevo] || "bg-rm-card text-rm-text-muted border-rm-border"}
                       />
                       <span className="text-xs text-rm-text-muted">{formatDateTime(h.fecha)}</span>
                     </div>
@@ -943,8 +947,8 @@ function OrdenesContent() {
                 onClick={() => setForm({ ...form, modalidad: "taller" })}
                 className={`flex items-center justify-center gap-2 min-h-[44px] rounded-xl text-sm font-bold border transition-all active:scale-95 ${
                   form.modalidad === "taller"
-                    ? "bg-rm-blue text-white border-rm-blue shadow-sm shadow-rm-blue/25"
-                    : "bg-white/[0.03] text-rm-text-muted border-white/10"
+                    ? "bg-rm-blue text-white border-rm-blue"
+                    : "bg-rm-card text-rm-text-muted border-rm-border hover:text-white"
                 }`}
               >
                 <Wrench className="w-4 h-4" /> En taller
@@ -956,7 +960,7 @@ function OrdenesContent() {
                 className={`flex items-center justify-center gap-2 min-h-[44px] rounded-xl text-sm font-bold border transition-all active:scale-95 ${
                   form.modalidad === "domicilio"
                     ? "bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40"
-                    : "bg-white/[0.03] text-rm-text-muted border-white/10"
+                    : "bg-rm-card text-rm-text-muted border-rm-border hover:text-white"
                 }`}
               >
                 <MapPin className="w-4 h-4" /> A domicilio
@@ -1025,7 +1029,7 @@ function OrdenesContent() {
                         clienteDireccion: c.direccion || prev.clienteDireccion,
                       }))
                     }
-                    className="w-full text-left px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-xs transition-colors flex flex-wrap items-center justify-between gap-2 active:scale-[0.99]"
+                    className="w-full text-left px-3 py-2 rounded-xl bg-rm-card border border-rm-border hover:border-rm-blue text-xs transition-colors flex flex-wrap items-center justify-between gap-2 active:scale-[0.99]"
                   >
                     <span className="font-semibold text-white">{c.nombre}</span>
                     <span className="text-rm-text-muted">
@@ -1069,7 +1073,7 @@ function OrdenesContent() {
                     className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-95 ${
                       selected
                         ? "bg-blue-100 text-blue-900 border-blue-300 dark:bg-rm-blue/20 dark:text-rm-blue dark:border-rm-blue/40"
-                        : "bg-white/[0.03] text-rm-text-muted border-white/10 hover:text-white"
+                        : "bg-rm-card text-rm-text-muted border-rm-border hover:text-white"
                     }`}
                   >
                     {chip}
@@ -1103,7 +1107,7 @@ function OrdenesContent() {
 
           {/* Fotos de ingreso */}
           {editingOrder ? (
-            <div className="pt-2 border-t border-white/5">
+            <div className="pt-2 border-t border-rm-border">
               <OrderPhotosGallery
                 ordenId={editingOrder.id}
                 photoPaths={editingOrder.fotosUrls}
@@ -1114,7 +1118,7 @@ function OrdenesContent() {
               />
             </div>
           ) : (
-            <div className="pt-2 border-t border-white/5 space-y-3">
+            <div className="pt-2 border-t border-rm-border space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className={`${lc} mb-0`}>
                   Fotos de ingreso ({pendingPhotos.length}/{MAX_ORDER_PHOTOS})
@@ -1188,12 +1192,12 @@ function OrdenesContent() {
           )}
 
           {/* Collapsible secondary fields */}
-          <div className="pt-2 border-t border-white/5">
+          <div className="pt-2 border-t border-rm-border">
             <button
               type="button"
               aria-expanded={showMoreFields}
               onClick={() => setShowMoreFields((prev) => !prev)}
-              className="w-full flex items-center justify-between py-2.5 px-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-semibold text-rm-text-muted hover:text-white transition-colors"
+              className="w-full flex items-center justify-between py-2.5 px-3 rounded-xl bg-rm-card border border-rm-border text-xs font-semibold text-rm-text-muted hover:text-white transition-colors"
             >
               <span>Más datos (marca, presupuesto, garantía...)</span>
               {showMoreFields ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1370,12 +1374,14 @@ function OrdenesContent() {
         <p className="text-rm-text-muted mb-6 text-sm">¿Eliminar esta orden? Se perderá todo el historial.</p>
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={() => setDeleteConfirm(null)}
             className="flex-1 btn-glass px-5 min-h-[46px] text-sm active:scale-95"
           >
             Cancelar
           </button>
           <button
+            type="button"
             onClick={() => {
               if (deleteConfirm) {
                 if (detailId === deleteConfirm) setDetailId(null);
@@ -1383,7 +1389,7 @@ function OrdenesContent() {
                 setDeleteConfirm(null);
               }
             }}
-            className="flex-1 px-5 min-h-[46px] rounded-xl bg-red-600/80 backdrop-blur-sm border border-red-500/20 text-white font-bold hover:bg-red-500/80 transition-all text-sm active:scale-95"
+            className="flex-1 px-5 min-h-[46px] rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 transition-colors text-sm active:scale-95"
           >
             Eliminar
           </button>
@@ -1417,6 +1423,7 @@ function OrdenesContent() {
           </div>
           <div className="flex gap-3 pt-2">
             <button
+              type="button"
               onClick={() => {
                 if (noteModalData) {
                   changeEstado(noteModalData.orden.id, noteModalData.newState, "");
@@ -1429,6 +1436,7 @@ function OrdenesContent() {
               Omitir
             </button>
             <button
+              type="button"
               onClick={() => {
                 if (noteModalData) {
                   changeEstado(noteModalData.orden.id, noteModalData.newState, estadoNota);
@@ -1453,7 +1461,7 @@ function OrdenesContent() {
       >
         {quoteModalOrder && (
           <div className="space-y-4">
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-xs">
+            <div className="rounded-xl bg-rm-card border border-rm-border p-3 text-xs">
               <p className="font-bold text-white text-sm">{quoteModalOrder.clienteNombre}</p>
               <p className="text-rm-text-muted mt-0.5">
                 {quoteModalOrder.equipo} {quoteModalOrder.marca} {quoteModalOrder.modelo}
@@ -1491,7 +1499,7 @@ function OrdenesContent() {
                 type="button"
                 disabled={quoteSubmitting}
                 onClick={() => void handleSubmitQuote(true)}
-                className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-full text-sm font-bold text-white bg-green-600 hover:bg-green-700 disabled:opacity-70 active:scale-95 transition-all"
+                className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl text-sm font-bold text-white bg-green-600 hover:bg-green-700 disabled:opacity-70 active:scale-95 transition-colors"
               >
                 {quoteSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -1522,7 +1530,7 @@ function OrdenesContent() {
       >
         {deliverModalOrder && (
           <div className="space-y-4">
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-xs">
+            <div className="rounded-xl bg-rm-card border border-rm-border p-3 text-xs">
               <p className="font-bold text-white text-sm">{deliverModalOrder.clienteNombre}</p>
               <p className="text-rm-text-muted mt-0.5">
                 {deliverModalOrder.equipo} {deliverModalOrder.marca} {deliverModalOrder.modelo}
@@ -1561,7 +1569,7 @@ function OrdenesContent() {
                     className={`min-h-[44px] px-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
                       deliverMetodo === item.key
                         ? "bg-rm-blue text-white border-rm-blue"
-                        : "bg-white/[0.03] text-rm-text-muted border-white/10"
+                        : "bg-rm-card text-rm-text-muted border-rm-border"
                     }`}
                   >
                     {item.label}
@@ -1589,7 +1597,7 @@ function OrdenesContent() {
                     className={`min-h-[42px] px-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
                       deliverWarrantyDays === opt.days
                         ? "bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40"
-                        : "bg-white/[0.03] text-rm-text-muted border-white/10"
+                        : "bg-rm-card text-rm-text-muted border-rm-border"
                     }`}
                   >
                     {opt.label}
@@ -1603,7 +1611,7 @@ function OrdenesContent() {
                 type="button"
                 disabled={deliverSubmitting}
                 onClick={() => void handleSubmitDelivery(true)}
-                className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-full text-sm font-bold text-white bg-green-600 hover:bg-green-700 disabled:opacity-70 active:scale-95 transition-all"
+                className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl text-sm font-bold text-white bg-green-600 hover:bg-green-700 disabled:opacity-70 active:scale-95 transition-colors"
               >
                 {deliverSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

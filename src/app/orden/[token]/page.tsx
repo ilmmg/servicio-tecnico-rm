@@ -54,7 +54,7 @@ export default async function OrdenPublicPage({ params }: OrdenPublicPageProps) 
   return (
     <div className="min-h-screen bg-rm-black text-rm-text p-4 sm:p-6">
       <div className="max-w-2xl mx-auto space-y-6 sm:space-y-8 pt-4 sm:pt-6 pb-16">
-        <div className="flex items-center justify-between">
+        <header className="flex items-center justify-between">
           <Link
             href="/work"
             className="inline-flex items-center gap-2 text-sm text-rm-text-muted hover:text-rm-text transition-colors"
@@ -73,8 +73,9 @@ export default async function OrdenPublicPage({ params }: OrdenPublicPageProps) 
             </Link>
             <ThemeToggleButton className="p-2 rounded-lg text-rm-text-muted hover:text-rm-blue transition-colors" />
           </div>
-        </div>
+        </header>
 
+        <main>
         {!orden ? (
           <div className="liquid-glass rounded-2xl p-8 text-center space-y-4">
             <AlertCircle className="w-12 h-12 text-red-600 dark:text-red-400 mx-auto" />
@@ -223,6 +224,7 @@ export default async function OrdenPublicPage({ params }: OrdenPublicPageProps) 
             </div>
           </div>
         )}
+        </main>
       </div>
     </div>
   );

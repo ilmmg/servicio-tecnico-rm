@@ -161,6 +161,15 @@ function VentasContent() {
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-6rem)]">
+      <div className="mb-4 sm:mb-5">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Punto de Venta</h1>
+        <p className="text-rm-text-muted mt-0.5 text-sm">Cobros rápidos y tickets</p>
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {cartCount > 0 ? `${cartCount} producto(s) en el carrito, total ${formatCurrency(total)}` : ""}
+      </p>
+
       {/* Desktop Tabs */}
       <div className="hidden lg:flex gap-3 mb-6">
         <button
@@ -420,6 +429,7 @@ function VentasContent() {
             </div>
 
             {/* CHECKOUT */}
+            {cart.length > 0 && (
             <div className="p-4 sm:p-5 border-t border-rm-border bg-rm-surface space-y-3 sm:space-y-4 shrink-0">
               <div className="relative">
                 <label htmlFor="venta-cliente" className="sr-only">
@@ -484,12 +494,12 @@ function VentasContent() {
               <button
                 type="button"
                 onClick={handleCheckout}
-                disabled={cart.length === 0}
-                className="w-full btn-pill-blue py-3.5 min-h-[48px] font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-transform text-sm sm:text-base"
+                className="w-full btn-pill-blue py-3.5 min-h-[48px] font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform text-sm sm:text-base"
               >
                 <CreditCard className="w-5 h-5" /> Completar Venta
               </button>
             </div>
+            )}
           </div>
 
           {/* Mobile sticky Cart summary bar when browsing Catalog */}

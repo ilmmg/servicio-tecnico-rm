@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Plus,
   Search,
@@ -14,6 +15,7 @@ import {
   X,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
 } from "lucide-react";
 import { useInventory } from "@/lib/hooks/useInventory";
 import { useSettings } from "@/lib/hooks/useSettings";
@@ -43,39 +45,54 @@ const EMPTY_FORM = {
   imagen: "",
 };
 
-export default function InventarioPage() {
+function InventarioContent() {
+  const searchParams = useSearchParams();
   const { productos, loaded, addProducto, updateProducto, deleteProducto } = useInventory();
   const { settings, loaded: settingsLoaded, updateCotizacion, updateMargenGlobal } = useSettings();
+
   const [search, setSearch] = useState("");
-  const [filterCat, setFilterCat] = useState<string>("all");
-  const [filterEstado, setFilterEstado] = useState<string>("all");
+  const [filterCat, setFilterCat] = useState<string>(() =>
+    searchParams.get("filtro") === "stock_bajo" ? "stock_bajo" : "all"
+  );
+  const [dolarDraft, setDolarDraft] = useState<string | null>(null);
+  const [margenDraft, setMargenDraft] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [showMoreFields, setShowMoreFields] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (searchParams.has("filtro")) {
+      window.history.replaceState(null, "", "/admin/inventario");
+    }
+  }, [searchParams]);
+
   const countsByCat = useMemo(() => {
-    const counts: Record<string, number> = { all: productos.length };
+    const counts: Record<string, number> = { all: productos.length, stock_bajo: 0 };
     for (const key of Object.keys(CATEGORIA_LABELS)) {
       counts[key] = 0;
     }
     for (const p of productos) {
       counts[p.categoria] = (counts[p.categoria] || 0) + 1;
+      if (p.cantidad <= 1) counts.stock_bajo += 1;
     }
     return counts;
   }, [productos]);
 
+  const trimmedSearch = search.trim();
   const filtered = useMemo(() => {
-    const s = search.trim().toLowerCase();
+    const s = trimmedSearch.toLowerCase();
     return productos.filter((p) => {
       const matchesSearch =
         !s || p.nombre.toLowerCase().includes(s) || p.ubicacion.toLowerCase().includes(s);
-      const matchesCat = filterCat === "all" || p.categoria === filterCat;
-      const matchesEstado = filterEstado === "all" || p.estado === filterEstado;
-      return matchesSearch && matchesCat && matchesEstado;
+      if (!matchesSearch) return false;
+      if (filterCat === "all") return true;
+      if (filterCat === "stock_bajo") return p.cantidad <= 1;
+      return p.categoria === filterCat;
     });
-  }, [productos, search, filterCat, filterEstado]);
+  }, [productos, trimmedSearch, filterCat]);
 
   const costoTotalActual = Math.max(
     form.costoPesos || 0,
@@ -93,6 +110,24 @@ export default function InventarioPage() {
       </div>
     );
   }
+
+  const commitDolar = () => {
+    if (dolarDraft === null) return;
+    const parsed = Number(dolarDraft);
+    setDolarDraft(null);
+    if (Number.isFinite(parsed) && parsed > 0 && parsed !== settings.cotizacionDolar) {
+      void updateCotizacion(parsed);
+    }
+  };
+
+  const commitMargen = () => {
+    if (margenDraft === null) return;
+    const parsed = Number(margenDraft);
+    setMargenDraft(null);
+    if (Number.isFinite(parsed) && parsed > 0 && parsed !== settings.margenGlobal) {
+      void updateMargenGlobal(parsed);
+    }
+  };
 
   const openNew = () => {
     setForm(EMPTY_FORM);
@@ -134,12 +169,13 @@ export default function InventarioPage() {
     setEditingId(null);
   };
 
-  const hasFilters = Boolean(search.trim()) || filterCat !== "all" || filterEstado !== "all";
+  const hasFilters = Boolean(trimmedSearch) || filterCat !== "all";
   const ic = "admin-input";
   const lc = "block text-sm font-semibold text-rm-text-muted mb-1.5";
 
   const categoryPills = [
     { key: "all", label: "Todas", count: countsByCat.all ?? 0 },
+    { key: "stock_bajo", label: "Stock bajo", count: countsByCat.stock_bajo ?? 0 },
     ...Object.entries(CATEGORIA_LABELS).map(([k, v]) => ({
       key: k,
       label: v,
@@ -182,9 +218,17 @@ export default function InventarioPage() {
               id="inv-dolar"
               type="number"
               inputMode="numeric"
-              min="0"
-              value={settings.cotizacionDolar || ""}
-              onChange={(e) => updateCotizacion(Number(e.target.value))}
+              min="1"
+              value={dolarDraft !== null ? dolarDraft : String(settings.cotizacionDolar || "")}
+              onChange={(e) => setDolarDraft(e.target.value)}
+              onBlur={commitDolar}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitDolar();
+                  e.currentTarget.blur();
+                }
+              }}
               className="bg-transparent w-20 text-base text-white font-bold focus:outline-none"
             />
           </div>
@@ -203,9 +247,17 @@ export default function InventarioPage() {
               id="inv-margen"
               type="number"
               inputMode="numeric"
-              min="0"
-              value={settings.margenGlobal || ""}
-              onChange={(e) => updateMargenGlobal(Number(e.target.value))}
+              min="1"
+              value={margenDraft !== null ? margenDraft : String(settings.margenGlobal || "")}
+              onChange={(e) => setMargenDraft(e.target.value)}
+              onBlur={commitMargen}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitMargen();
+                  e.currentTarget.blur();
+                }
+              }}
               className="bg-transparent w-12 text-base text-white font-bold focus:outline-none text-right"
             />
             <span className="text-rm-text-muted ml-1 text-sm">%</span>
@@ -213,58 +265,37 @@ export default function InventarioPage() {
         </div>
       </div>
 
-      {/* Search & Filters */}
+      {/* Search & Filter Pills */}
       <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <label htmlFor="inv-search" className="sr-only">
-              Buscar producto por nombre o ubicación
-            </label>
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-rm-text-muted pointer-events-none" />
-            <input
-              id="inv-search"
-              type="text"
-              placeholder="Buscar nombre o ubicación..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className={`${ic} pl-11 ${search ? "pr-11" : ""}`}
-            />
-            {search ? (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                aria-label="Limpiar búsqueda"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-rm-text-muted hover:text-white hover:bg-white/10 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            ) : null}
-          </div>
-          <div className="sm:w-auto sm:min-w-[170px]">
-            <label htmlFor="inv-estado-filter" className="sr-only">
-              Filtrar por estado
-            </label>
-            <select
-              id="inv-estado-filter"
-              aria-label="Filtrar por estado"
-              value={filterEstado}
-              onChange={(e) => setFilterEstado(e.target.value)}
-              className={ic}
+        <div className="relative">
+          <label htmlFor="inv-search" className="sr-only">
+            Buscar producto por nombre o ubicación
+          </label>
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-rm-text-muted pointer-events-none" />
+          <input
+            id="inv-search"
+            type="text"
+            placeholder="Buscar nombre o ubicación..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className={`${ic} pl-11 ${search ? "pr-11" : ""}`}
+          />
+          {search ? (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Limpiar búsqueda"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-rm-text-muted hover:text-white hover:bg-white/10 transition-colors"
             >
-              <option value="all">Todos los estados</option>
-              {Object.entries(ESTADO_PRODUCTO_LABELS).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </div>
+              <X className="w-4 h-4" />
+            </button>
+          ) : null}
         </div>
 
         <div
           className="flex gap-2 overflow-x-auto no-scrollbar pb-1"
           role="group"
-          aria-label="Filtrar por categoría"
+          aria-label="Filtrar por categoría o stock"
         >
           {categoryPills.map((pill) => {
             const active = filterCat === pill.key;
@@ -305,7 +336,6 @@ export default function InventarioPage() {
               onClick={() => {
                 setSearch("");
                 setFilterCat("all");
-                setFilterEstado("all");
               }}
               className="btn-glass px-5 py-2.5 text-sm active:scale-95"
             >
@@ -335,20 +365,21 @@ export default function InventarioPage() {
                   ? Math.round(((p.precio - costoBase) / costoBase) * 100)
                   : 0;
               return (
-                <div key={p.id} className="liquid-glass rounded-xl p-4">
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Editar ${p.nombre}`}
-                    onClick={() => openEdit(p)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        openEdit(p);
-                      }
-                    }}
-                    className="flex items-start justify-between gap-2 mb-2 cursor-pointer"
-                  >
+                <div
+                  key={p.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Editar ${p.nombre}`}
+                  onClick={() => openEdit(p)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openEdit(p);
+                    }
+                  }}
+                  className="liquid-glass rounded-xl p-4 cursor-pointer active:scale-[0.99] transition-transform"
+                >
+                  <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="min-w-0 flex-1">
                       <p className="font-bold text-white text-sm truncate flex items-center gap-1.5">
                         <span className="truncate">{p.nombre}</span>
@@ -363,68 +394,51 @@ export default function InventarioPage() {
                         {p.ubicacion ? ` · ${p.ubicacion}` : ""}
                       </p>
                     </div>
-                    <StatusBadge
-                      label={ESTADO_PRODUCTO_LABELS[p.estado]}
-                      colorClasses={ESTADO_PRODUCTO_COLORS[p.estado]}
-                    />
+                    <div className="flex items-center gap-1 shrink-0">
+                      <StatusBadge
+                        label={ESTADO_PRODUCTO_LABELS[p.estado]}
+                        colorClasses={ESTADO_PRODUCTO_COLORS[p.estado]}
+                      />
+                      <ChevronRight className="w-4 h-4 text-rm-text-muted" aria-hidden="true" />
+                    </div>
                   </div>
-                  <div className="flex items-end justify-between mt-3 pt-3 border-t border-rm-border gap-2">
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                      {p.costoUSD > 0 && (
-                        <div>
-                          <span className="text-rm-text-muted">USD </span>
-                          <span className="text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
-                            {formatUSD(p.costoUSD)}
-                          </span>
-                        </div>
-                      )}
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs mt-3 pt-3 border-t border-rm-border">
+                    {p.costoUSD > 0 && (
                       <div>
-                        <span className="text-rm-text-muted">Venta </span>
-                        <span className="text-white font-bold font-mono">
-                          {formatCurrency(p.precio)}
+                        <span className="text-rm-text-muted">USD </span>
+                        <span className="text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
+                          {formatUSD(p.costoUSD)}
                         </span>
-                        {g > 0 && (
-                          <span
-                            className={`ml-1 font-semibold ${
-                              g >= settings.margenGlobal
-                                ? "text-emerald-700 dark:text-emerald-400"
-                                : "text-amber-700 dark:text-amber-400"
-                            }`}
-                          >
-                            +{g}%
-                          </span>
-                        )}
                       </div>
-                      <div>
-                        <span className="text-rm-text-muted">Cant </span>
+                    )}
+                    <div>
+                      <span className="text-rm-text-muted">Venta </span>
+                      <span className="text-white font-bold font-mono">
+                        {formatCurrency(p.precio)}
+                      </span>
+                      {g > 0 && (
                         <span
-                          className={`font-bold ${
-                            p.cantidad <= 1
-                              ? "text-red-700 dark:text-red-400"
-                              : "text-white"
+                          className={`ml-1 font-semibold ${
+                            g >= settings.margenGlobal
+                              ? "text-emerald-700 dark:text-emerald-400"
+                              : "text-amber-700 dark:text-amber-400"
                           }`}
                         >
-                          {p.cantidad}
+                          +{g}%
                         </span>
-                      </div>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(p)}
-                        aria-label={`Editar ${p.nombre}`}
-                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-rm-text-muted hover:text-rm-blue active:bg-rm-blue/10 transition-all"
+                    <div>
+                      <span className="text-rm-text-muted">Cant </span>
+                      <span
+                        className={`font-bold ${
+                          p.cantidad <= 1
+                            ? "text-red-700 dark:text-red-400"
+                            : "text-white"
+                        }`}
                       >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteConfirm(p.id)}
-                        aria-label={`Eliminar ${p.nombre}`}
-                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-rm-text-muted hover:text-red-700 dark:hover:text-red-400 active:bg-red-500/10 transition-all"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        {p.cantidad}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -868,7 +882,7 @@ export default function InventarioPage() {
                   </label>
                 </div>
                 {form.publicadoEnML && (
-                  <div className="mt-3 pt-3 border-t border-white/5">
+                  <div className="mt-3 pt-3 border-t border-rm-border">
                     <label htmlFor="prod-ml-link" className={lc}>
                       Enlace MercadoLibre
                     </label>
@@ -886,20 +900,36 @@ export default function InventarioPage() {
             </div>
           )}
 
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setShowModal(false)}
-              className="flex-1 btn-glass px-5 py-3 text-sm active:scale-95 transition-transform"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className="flex-1 btn-pill-blue px-5 py-3 text-sm active:scale-95 transition-transform"
-            >
-              {editingId ? "Guardar" : "Agregar"}
-            </button>
+          <div className="space-y-2.5 pt-2">
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="flex-1 btn-glass px-5 py-3 text-sm active:scale-95 transition-transform"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="flex-1 btn-pill-blue px-5 py-3 text-sm active:scale-95 transition-transform"
+              >
+                {editingId ? "Guardar" : "Agregar"}
+              </button>
+            </div>
+            {editingId && (
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = editingId;
+                  setShowModal(false);
+                  setEditingId(null);
+                  setDeleteConfirm(targetId);
+                }}
+                className="w-full flex items-center justify-center gap-2 min-h-[44px] rounded-xl text-xs font-bold text-red-800 bg-red-100 border border-red-300 hover:bg-red-200/80 dark:text-red-400 dark:bg-red-500/10 dark:border-red-500/20 dark:hover:bg-red-500/20 transition-colors active:scale-95"
+              >
+                <Trash2 className="w-4 h-4" /> Eliminar producto
+              </button>
+            )}
           </div>
         </form>
       </Modal>
@@ -937,5 +967,19 @@ export default function InventarioPage() {
         </div>
       </Modal>
     </div>
+  );
+}
+
+export default function InventarioPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="w-8 h-8 border-2 border-rm-blue border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <InventarioContent />
+    </Suspense>
   );
 }

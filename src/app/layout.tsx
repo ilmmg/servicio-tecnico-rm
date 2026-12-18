@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RM Servicio Tecnico - Reparacion de Heladeras y Lavarropas",
-  description: "Servicio Tecnico RM. Reparacion de heladeras y lavarropas. Calidad, precio y confianza. Ruiz de los Llanos 3132, Laferrere.",
+  title: "RM Servicio Técnico — Reparación de Heladeras y Lavarropas",
+  description: "Servicio Técnico RM. Reparación de heladeras y lavarropas. Calidad, precio y confianza. Ruiz de los Llanos 3132, Laferrere.",
 };
 
 export default function RootLayout({

@@ -86,7 +86,7 @@ export default function PublicWorkStatus() {
   return (
     <div className="min-h-screen bg-rm-black text-rm-text p-4 sm:p-6">
       <div className="max-w-2xl mx-auto space-y-6 sm:space-y-8 pt-4 sm:pt-6 pb-16">
-        <div className="flex items-center justify-between">
+        <header className="flex items-center justify-between">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm text-rm-text-muted hover:text-rm-text transition-colors"
@@ -105,8 +105,9 @@ export default function PublicWorkStatus() {
             </Link>
             <ThemeToggleButton className="p-2 rounded-lg text-rm-text-muted hover:text-rm-blue transition-colors" />
           </div>
-        </div>
+        </header>
 
+        <main className="space-y-6 sm:space-y-8">
         <div className="text-center space-y-2.5 sm:space-y-3">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Seguimiento de Reparación
@@ -131,7 +132,7 @@ export default function PublicWorkStatus() {
                 type="text"
                 value={searchId}
                 onChange={(e) => setSearchId(e.target.value)}
-                placeholder="Pegá tu código de seguimiento..."
+                placeholder="Pegá tu código..."
                 className="w-full min-h-[48px] bg-transparent border-none py-3 pl-11 pr-20 text-rm-text focus:ring-0 focus:outline-none placeholder:text-rm-text-muted font-mono text-base"
               />
               <button
@@ -278,6 +279,7 @@ export default function PublicWorkStatus() {
             )}
           </div>
         )}
+        </main>
       </div>
     </div>
   );

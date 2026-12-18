@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -23,17 +23,33 @@ interface SidebarProps {
 export default function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
   const pathname = usePathname();
 
+  useEffect(() => {
+    if (!mobileOpen || !setMobileOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen, setMobileOpen]);
+
   return (
     <>
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-black/65 z-40 lg:hidden backdrop-blur-md"
+          role="presentation"
           onClick={() => setMobileOpen && setMobileOpen(false)}
         />
       )}
 
       <aside
-        aria-label="Menú lateral"
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen ? true : undefined}
+        aria-label={mobileOpen ? "Menú y preferencias" : "Menú lateral"}
         className={`fixed left-0 top-0 h-screen z-50 flex flex-col transition-transform duration-300 ease-in-out w-64 ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
         <div className="absolute inset-0 bg-rm-surface border-r border-rm-border" />
@@ -57,12 +73,17 @@ export default function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
             </button>
           </div>
 
-          <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+          <nav className="hidden lg:block flex-1 p-3 space-y-1 overflow-y-auto">
             {NAV_ITEMS.map((item) => {
-              const isActive = pathname === item.href;
+              const isActive =
+                item.href === "/admin"
+                  ? pathname === "/admin"
+                  : pathname.startsWith(item.href);
               const Icon = item.icon;
               return (
-                <Link key={item.href} href={item.href}
+                <Link
+                  key={item.href}
+                  href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => setMobileOpen && setMobileOpen(false)}
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
@@ -78,13 +99,21 @@ export default function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
             })}
           </nav>
 
-          <div className="p-3 border-t border-rm-border space-y-2">
+          <p className="lg:hidden px-4 pt-4 pb-1 text-xs font-bold uppercase tracking-wider text-rm-text-muted">
+            Preferencias
+          </p>
+
+          <div className="p-3 lg:border-t lg:border-rm-border space-y-2">
             <ThemeToggleButton
               showLabel
               className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-rm-text-muted hover:text-rm-blue hover:bg-white/5 transition-all active:scale-95"
             />
             <LogoutButton className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-rm-text-muted hover:text-rm-blue hover:bg-white/5 transition-all active:scale-95" />
-            <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-xl text-rm-text-muted hover:text-rm-blue hover:bg-white/5 transition-all">
+            <Link
+              href="/"
+              onClick={() => setMobileOpen && setMobileOpen(false)}
+              className="flex items-center gap-3 px-4 py-3 rounded-xl text-rm-text-muted hover:text-rm-blue hover:bg-white/5 transition-all"
+            >
               <Home className="w-5 h-5 shrink-0" />
               <span className="font-medium text-sm">Volver al sitio</span>
             </Link>

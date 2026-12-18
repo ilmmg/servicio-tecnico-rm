@@ -98,6 +98,15 @@ export default function Home() {
   const setRef = useSectionReveal();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
+
   return (
     <div className="min-h-screen bg-rm-black text-rm-text transition-colors">
       <a
@@ -460,19 +469,6 @@ export default function Home() {
           </div>
         </div>
       </footer>
-
-      {/* ============================== */}
-      {/* FLOATING WHATSAPP */}
-      {/* ============================== */}
-      <a
-        href={waUrl("Hola RM Servicio Técnico, tengo una consulta.")}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-50 p-3.5 bg-green-600 hover:bg-green-700 text-white rounded-full shadow-lg active:scale-95 transition-colors"
-        aria-label="Contactar por WhatsApp"
-      >
-        <MessageCircle className="w-5 h-5" />
-      </a>
     </div>
   );
 }
